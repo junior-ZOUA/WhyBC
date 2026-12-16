@@ -1,15 +1,21 @@
-package com.example.wybc;
+package com.wybc.model;
+
 import java.util.*;
 
-final class Data {
-    record Sujet(String titre, String matiere, String niveau, int annee, boolean sujet, boolean corrige) {
-        String type() { return sujet && corrige ? "Sujet + corrigé" : sujet ? "Sujet" : "Corrigé officiel"; }
+/**
+ * Données de démonstration en mémoire.
+ * À terme : remplacée par les DAO (com.wybc.repository) branchés
+ * sur la base PostgreSQL (script src/main/resources/db/schema-V4.sql).
+ */
+public final class Data {
+    public record Sujet(String titre, String matiere, String niveau, int annee, boolean sujet, boolean corrige) {
+        public String type() { return sujet && corrige ? "Sujet + corrigé" : sujet ? "Sujet" : "Corrigé officiel"; }
     }
-    record Groupe(String nom, String type, String detail, int membres) {}
+    public record Groupe(String nom, String type, String detail, int membres) {}
 
-    static final List<Sujet> SUJETS = new ArrayList<>();
-    static final List<Groupe> GROUPES = new ArrayList<>();
-    static final Map<String, List<String[]>> CHATS = new LinkedHashMap<>();
+    public static final List<Sujet> SUJETS = new ArrayList<>();
+    public static final List<Groupe> GROUPES = new ArrayList<>();
+    public static final Map<String, List<String[]>> CHATS = new LinkedHashMap<>();
 
     private static void s(String t, String m, String n, int a, boolean c) { SUJETS.add(new Sujet(t, m, n, a, true, c)); }
     private static void g(String n, String t, String d, int m) { GROUPES.add(new Groupe(n, t, d, m)); }
@@ -40,7 +46,8 @@ final class Data {
         chat("Application mobile", "Mariam", "Je pousse le prototype.");
         chat("Koffi Yao", "Koffi", "Appel manqué");
     }
-    static void chat(String nom, String auteur, String texte) {
+
+    public static void chat(String nom, String auteur, String texte) {
         CHATS.computeIfAbsent(nom, k -> new ArrayList<>()).add(new String[]{auteur, texte});
     }
 }

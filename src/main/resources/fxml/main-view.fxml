@@ -3,4 +3,4 @@
 <?import javafx.scene.layout.BorderPane?>
 
 <BorderPane fx:id="root" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.example.wybc.MainController"/>
+            fx:controller="com.wybc.controller.MainController"/>

@@ -1,5 +1,8 @@
-package com.example.wybc;
-import static com.example.wybc.Ui.*;
+package com.wybc.controller;
+
+import com.wybc.model.Data;
+import static com.wybc.view.Ui.*;
+
 import java.util.*;
 import javafx.animation.FadeTransition;
 import javafx.fxml.FXML;
