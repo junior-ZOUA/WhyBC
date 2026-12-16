@@ -192,6 +192,36 @@
     -fx-padding: 12 12 12 12;
 }
 
+.sidebar.collapsed {
+    -fx-min-width: 66;
+    -fx-pref-width: 66;
+    -fx-max-width: 66;
+    -fx-padding: 10 8 10 8;
+    -fx-alignment: TOP_CENTER;
+}
+
+.sidebar.collapsed .nav-item,
+.sidebar.collapsed .button.nav-item {
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+    -fx-min-width: 44;
+    -fx-pref-width: 44;
+    -fx-max-width: 44;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+    -fx-content-display: GRAPHIC_ONLY;
+}
+
+.sidebar-rail-btn {
+    -fx-min-width: 40;
+    -fx-pref-width: 40;
+    -fx-max-width: 40;
+    -fx-min-height: 36;
+    -fx-padding: 0;
+    -fx-alignment: CENTER;
+}
+
 .sidebar-brand {
     -fx-padding: 4 6 12 6;
 }
@@ -203,13 +233,16 @@
     -fx-padding: 8 10 4 10;
 }
 
-.nav-item {
+.nav-item, .button.nav-item {
     -fx-background-color: transparent;
     -fx-background-radius: 10;
     -fx-border-color: transparent;
     -fx-border-width: 1;
     -fx-border-radius: 10;
-    -fx-padding: 9 12;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+    -fx-padding: 0 12;
     -fx-alignment: CENTER_LEFT;
     -fx-text-fill: -text-main;
     -fx-font-size: 13.5px;
@@ -218,7 +251,7 @@
     -fx-graphic-text-gap: 10;
 }
 
-.nav-item:hover {
+.nav-item:hover, .button.nav-item:hover {
     -fx-background-color: -blanc-soft;
     -fx-border-color: -border-main;
 }
@@ -264,7 +297,7 @@
     -fx-border-color: -vert2;
 }
 
-.status-pill {
+.status-pill, .button.status-pill {
     -fx-background-color: -bg-soft;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
@@ -277,11 +310,11 @@
     -fx-cursor: hand;
 }
 
-.status-pill:hover {
+.status-pill:hover, .button.status-pill:hover {
     -fx-border-color: -vert2;
 }
 
-.status-pill.offline {
+.status-pill.offline, .button.status-pill.offline {
     -fx-background-color: -or-soft-bg;
     -fx-border-color: -or-soft-border;
 }
@@ -477,7 +510,10 @@
     -fx-border-width: 1;
     -fx-background-radius: 999;
     -fx-border-radius: 999;
-    -fx-padding: 4 11;
+    -fx-min-height: 22;
+    -fx-pref-height: 22;
+    -fx-max-height: 22;
+    -fx-padding: 0 9;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
