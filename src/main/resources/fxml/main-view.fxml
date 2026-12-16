@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="shell" styleClass="app-shell" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.wybc.controller.MainController">
+    <center>
+        <SplitPane fx:id="workspace" styleClass="workspace-split">
+            <VBox fx:id="sidebar" styleClass="sidebar"/>
+            <StackPane fx:id="contentHost" styleClass="content-host"/>
+        </SplitPane>
+    </center>
+</BorderPane>
