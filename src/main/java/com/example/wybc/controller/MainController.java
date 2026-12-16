@@ -6,19 +6,14 @@ import com.example.wybc.util.Ui;
 import com.example.wybc.view.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.control.SplitPane;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import org.kordamp.ikonli.feather.Feather;
 
 public class MainController implements Navigator {
     @FXML private BorderPane shell;
@@ -53,29 +48,14 @@ public class MainController implements Navigator {
         return shell.getScene().getWindow();
     }
 
-    private void show(Node view, boolean allowExpandButton) {
+    private void show(Node view) {
         contentHost.getChildren().setAll(view);
-        if (allowExpandButton && context.state().isSidebarCollapsed()) {
-            Button expandBtn = new Button();
-            expandBtn.setGraphic(Ui.ikon(Feather.SIDEBAR, 14));
-            expandBtn.getStyleClass().add("btn-ghost");
-            expandBtn.setTooltip(new Tooltip("Afficher le menu latéral"));
-            expandBtn.setOnAction(e -> toggleSidebar());
-            StackPane.setAlignment(expandBtn, Pos.TOP_LEFT);
-            StackPane.setMargin(expandBtn, new Insets(8, 0, 0, 8));
-            contentHost.getChildren().add(expandBtn);
-        }
         Ui.animateIn(view);
     }
 
     private void ensureSidebarLayout() {
         var state = context.state();
-        if (state.isSidebarCollapsed()) {
-            workspace.getItems().setAll(contentHost);
-            return;
-        }
-        boolean added = workspace.getItems().size() != 2;
-        if (added) {
+        if (workspace.getItems().size() != 2) {
             workspace.getItems().setAll(sidebar, contentHost);
             SplitPane.setResizableWithParent(sidebar, false);
             dividerHooked = false;
@@ -84,11 +64,12 @@ public class MainController implements Navigator {
             dividerHooked = true;
             var divider = workspace.getDividers().get(0);
             divider.positionProperty().addListener((o, oldVal, newVal) -> {
-                if (workspace.getItems().size() == 2) {
+                if (!state.isSidebarCollapsed() && workspace.getItems().size() == 2) {
                     state.setSidebarDividerPosition(newVal.doubleValue());
                 }
             });
-            Platform.runLater(() -> workspace.setDividerPositions(state.sidebarDividerPosition()));
+            Platform.runLater(() -> workspace.setDividerPositions(
+                    state.isSidebarCollapsed() ? 0.05 : state.sidebarDividerPosition()));
         }
     }
 
@@ -97,7 +78,7 @@ public class MainController implements Navigator {
         context.auth().logout(context.state());
         context.state().setSidebarCollapsed(false);
         workspace.getItems().setAll(contentHost);
-        show(LoginView.build(context, this), false);
+        show(LoginView.build(context, this));
     }
 
     @Override
@@ -114,7 +95,7 @@ public class MainController implements Navigator {
                     ? TeacherHomeView.build(window(), context, this)
                     : StudentHomeView.build(window(), context, this);
         };
-        show(view, true);
+        show(view);
     }
 
     @Override
@@ -123,7 +104,7 @@ public class MainController implements Navigator {
         context.state().setActiveRoute(AppConfig.ROUTE_DISCUSSIONS);
         ensureSidebarLayout();
         sidebarComponent.render();
-        show(DiscussionsView.build(window(), context, groupOrContact, this, sidebarComponent::render), true);
+        show(DiscussionsView.build(window(), context, groupOrContact, this, sidebarComponent::render));
     }
 
     @Override
@@ -131,10 +112,9 @@ public class MainController implements Navigator {
         var state = context.state();
         state.setSidebarCollapsed(!state.isSidebarCollapsed());
         ensureSidebarLayout();
-        if (!state.isSidebarCollapsed()) {
-            sidebarComponent.render();
-        }
-        go(state.activeRoute());
+        sidebarComponent.render();
+        Platform.runLater(() -> workspace.setDividerPositions(
+                state.isSidebarCollapsed() ? 0.05 : state.sidebarDividerPosition()));
     }
 
     @Override
@@ -145,7 +125,7 @@ public class MainController implements Navigator {
 
     @Override
     public void setDarkMode(boolean dark) {
-        boolean inSession = workspace.getItems().size() == 2 || context.state().isSidebarCollapsed();
+        boolean inSession = workspace.getItems().size() == 2;
         context.state().setDarkMode(dark);
         shell.getStyleClass().remove("dark");
         if (dark) {
@@ -154,11 +134,11 @@ public class MainController implements Navigator {
         if (inSession) {
             go(context.state().activeRoute());
         } else {
-            show(LoginView.build(context, this), false);
+            show(LoginView.build(context, this));
         }
     }
 
     private Node showGroupesView(String filter) {
-        return GroupesView.build(window(), filter, f -> show(showGroupesView(f), true), context, this);
+        return GroupesView.build(window(), filter, f -> show(showGroupesView(f)), context, this);
     }
 }
