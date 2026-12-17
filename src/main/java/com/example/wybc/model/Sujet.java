@@ -17,20 +17,13 @@ public record Sujet(
 ) {
     public Sujet(String titre, String matiere, String niveau, int annee, boolean sujet, boolean corrige) {
         this(titre, matiere, niveau, annee, sujet, corrige, "", "", "",
-                "Mme Traoré", defaultPreview(titre, matiere, niveau), 42, false);
+                "", "", 0, false);
     }
 
     public Sujet(String titre, String matiere, String niveau, int annee, boolean sujet, boolean corrige,
                  String fichierSujet, String fichierCorrige, String consigne) {
         this(titre, matiere, niveau, annee, sujet, corrige, fichierSujet, fichierCorrige, consigne,
-                "Mme Traoré", defaultPreview(titre, matiere, niveau), 1, false);
-    }
-
-    private static String defaultPreview(String titre, String matiere, String niveau) {
-        return "Épreuve de " + matiere + " (" + niveau + ") — " + titre
-                + "\n• Exercice 1 (6 pts) : Questions de cours et analyse.\n"
-                + "• Exercice 2 (7 pts) : Application pratique.\n"
-                + "• Exercice 3 (7 pts) : Problème de synthèse.";
+                "", "", 0, false);
     }
 
     public Sujet withDownloaded(boolean value) {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   WyBC — Design System centralisé (Palette Vert profond / Or pâle / Ivoire)
+   WhyBC — Design System centralisé (Palette Vert profond / Or pâle / Ivoire)
    ========================================================================== */
 
 .root {
@@ -235,10 +235,10 @@
 
 .nav-item, .button.nav-item {
     -fx-background-color: transparent;
-    -fx-background-radius: 10;
+    -fx-background-radius: 8;
     -fx-border-color: transparent;
     -fx-border-width: 1;
-    -fx-border-radius: 10;
+    -fx-border-radius: 8;
     -fx-min-height: 40;
     -fx-pref-height: 40;
     -fx-max-height: 40;
@@ -260,7 +260,6 @@
     -fx-background-color: -bg-dark-panel;
     -fx-border-color: -border-main;
     -fx-text-fill: -text-on-dark;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 8, 0, 0, 2);
 }
 
 .dark .nav-item.active, .dark .nav-item.active:hover {
@@ -286,11 +285,10 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 10 10;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, -ombre-legere, 8, 0, 0, 2);
 }
 
 .sidebar-profile:hover {
@@ -301,8 +299,8 @@
     -fx-background-color: -bg-soft;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 5 10;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
@@ -323,8 +321,8 @@
     -fx-background-color: -bg-soft;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 6 12;
 }
 
@@ -332,8 +330,8 @@
     -fx-background-color: -or-soft-bg;
     -fx-border-color: -or-soft-border;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 6 12;
 }
 
@@ -341,8 +339,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 9 11;
     -fx-cursor: hand;
 }
@@ -410,24 +408,22 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 12 14;
-    -fx-effect: dropshadow(gaussian, -ombre-legere, 10, 0, 0, 2);
 }
 
 .carte-interactive:hover, .card-interactive:hover {
     -fx-border-color: -vert2;
     -fx-background-color: -bg-card-hover;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 14, 0, 0, 4);
 }
 
 .sable, .surface-sand {
     -fx-background-color: -bg-surface;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 16 18;
 }
 
@@ -435,10 +431,9 @@
     -fx-background-color: -bg-dark-panel;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 14;
-    -fx-border-radius: 14;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 18 20;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 14, 0, 0, 4);
 }
 
 .sombre .label, .surface-dark .label {
@@ -462,8 +457,8 @@
     -fx-background-color: -bg-dark-panel;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 10 16;
 }
 
@@ -479,15 +474,15 @@
     -fx-background-color: -bg-surface;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 8 14;
 }
 
 /* --- Badges & Pilules --- */
 .pill {
     -fx-background-color: -bg-surface;
-    -fx-background-radius: 999;
+    -fx-background-radius: 8;
     -fx-padding: 4 11;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
@@ -497,8 +492,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 4 11;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
@@ -508,8 +503,8 @@
     -fx-background-color: -bg-app;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-min-height: 22;
     -fx-pref-height: 22;
     -fx-max-height: 22;
@@ -526,7 +521,7 @@
     -fx-background-color: -or-soft-bg;
     -fx-border-color: -or-soft-border;
     -fx-border-width: 1;
-    -fx-border-radius: 999;
+    -fx-border-radius: 8;
     -fx-text-fill: -text-main;
 }
 
@@ -535,8 +530,8 @@
     -fx-background-color: -bg-surface;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-text-fill: -text-main;
     -fx-font-weight: bold;
     -fx-padding: 8 14;
@@ -614,8 +609,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 10 14;
     -fx-text-fill: -text-main;
     -fx-font-size: 13.5px;
@@ -647,8 +642,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 9 12;
     -fx-text-fill: -text-main;
     -fx-prompt-text-fill: -invite;
@@ -667,9 +662,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 12, 0, 0, 4);
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
 }
 
 .combo-box-popup .list-cell {
@@ -696,8 +690,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 3 10 3 8;
 }
 
@@ -731,16 +725,15 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 0;
     -fx-table-cell-border-color: transparent;
-    -fx-effect: dropshadow(gaussian, -ombre-legere, 10, 0, 0, 2);
 }
 
 .table-view .column-header-background {
     -fx-background-color: -bg-surface;
-    -fx-background-radius: 11 11 0 0;
+    -fx-background-radius: 8 8 0 0;
     -fx-border-color: transparent transparent -border-main transparent;
     -fx-border-width: 1;
     -fx-padding: 2 0;
@@ -796,8 +789,8 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-padding: 4;
 }
 
@@ -826,14 +819,14 @@
 
 .menu {
     -fx-background-color: -sable;
-    -fx-background-radius: 12;
+    -fx-background-radius: 8;
     -fx-padding: 4;
 }
 
 .menu .button {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-background-radius: 9;
+    -fx-background-radius: 8;
     -fx-padding: 6 14;
     -fx-font-size: 13px;
 }
@@ -850,7 +843,7 @@
 .logo, .vignette {
     -fx-background-color: -vert;
     -fx-text-fill: -ivoire;
-    -fx-background-radius: 10;
+    -fx-background-radius: 8;
     -fx-min-width: 36;
     -fx-min-height: 36;
     -fx-max-width: 36;
@@ -866,7 +859,7 @@
     -fx-min-height: 42;
     -fx-max-width: 42;
     -fx-max-height: 42;
-    -fx-background-radius: 11;
+    -fx-background-radius: 8;
     -fx-font-size: 19px;
 }
 
@@ -874,7 +867,7 @@
     -fx-background-color: -bg-app;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-border-radius: 10;
+    -fx-border-radius: 8;
     -fx-text-fill: -text-main;
     -fx-min-width: 38;
     -fx-min-height: 38;
@@ -885,7 +878,7 @@
 
 .avatar {
     -fx-background-color: -bg-soft;
-    -fx-background-radius: 999;
+    -fx-background-radius: 8;
     -fx-min-width: 36;
     -fx-min-height: 36;
     -fx-max-width: 36;
@@ -902,7 +895,7 @@
 .compteur {
     -fx-background-color: -or;
     -fx-text-fill: -vert;
-    -fx-background-radius: 999;
+    -fx-background-radius: 8;
     -fx-min-width: 22;
     -fx-min-height: 22;
     -fx-max-width: 22;
@@ -985,14 +978,13 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-effect: dropshadow(gaussian, -ombre-legere, 10, 0, 0, 2);
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
 }
 
 .chat-sidebar {
     -fx-background-color: -bg-surface;
-    -fx-background-radius: 11 0 0 11;
+    -fx-background-radius: 8 0 0 8;
     -fx-padding: 14;
     -fx-min-width: 200;
     -fx-max-width: 380;
@@ -1000,7 +992,7 @@
 
 .conversation {
     -fx-padding: 8 10;
-    -fx-background-radius: 10;
+    -fx-background-radius: 8;
 }
 
 .conversation:hover {
@@ -1011,18 +1003,18 @@
     -fx-background-color: -bg-card;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-border-radius: 10;
+    -fx-border-radius: 8;
 }
 
 .bulle-autre {
     -fx-background-color: -bg-surface;
-    -fx-background-radius: 12;
+    -fx-background-radius: 8;
     -fx-padding: 9 13;
 }
 
 .bulle-moi {
     -fx-background-color: -bg-soft;
-    -fx-background-radius: 12;
+    -fx-background-radius: 8;
     -fx-padding: 9 13;
 }
 
@@ -1030,12 +1022,11 @@
 .bande-verte, .bande-or {
     -fx-background-color: -vert, -bg-card;
     -fx-background-insets: 0, 0 0 0 5;
-    -fx-background-radius: 12, 0 11 11 0;
+    -fx-background-radius: 8, 0 8 8 0;
     -fx-border-color: -border-main;
     -fx-border-width: 1;
-    -fx-border-radius: 12;
+    -fx-border-radius: 8;
     -fx-padding: 11 13 10 17;
-    -fx-effect: dropshadow(gaussian, -ombre-legere, 10, 0, 0, 2);
 }
 
 .bande-or {
@@ -1045,13 +1036,11 @@
 .bande-verte:hover {
     -fx-background-color: -vert2, -bg-card-hover;
     -fx-border-color: -vert2;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 14, 0, 0, 4);
 }
 
 .bande-or:hover {
     -fx-background-color: -or-hover, -bg-card-hover;
     -fx-border-color: -or;
-    -fx-effect: dropshadow(gaussian, -ombre-survol, 14, 0, 0, 4);
 }
 
 /* --- ScrollPane & ScrollBar fluides --- */
@@ -1122,3 +1111,22 @@
 .dark .check-box:selected .mark {
     -fx-background-color: -vert;
 }
+/* --- Refonte logiciel de bureau --- */
+.button:focus-visible, .toggle-button:focus-visible { -fx-border-color: -or-texte; -fx-border-width: 2; -fx-border-radius: 6; }
+.sidebar-nav { -fx-background-radius: 6; -fx-alignment: center-left; -fx-padding: 8 10; -fx-background-color: transparent; -fx-cursor: hand; }
+.sidebar-nav:hover { -fx-background-color: -vert-hover-bg; }
+.sidebar-nav.active { -fx-background-color: -vert-active-bg; }
+.login-aside { -fx-background-color: -bg-dark-panel; -fx-padding: 40; }
+.login-aside .label { -fx-text-fill: -text-on-dark; }
+.login-aside .ikon { -fx-icon-color: -or; }
+.login-titre { -fx-font-size: 24px; -fx-font-weight: bold; }
+.login-form { -fx-padding: 40; }
+
+/* --- Accueils et listes --- */
+.tuile { -fx-background-color: -bg-card; -fx-background-radius: 8; -fx-border-color: -bord; -fx-border-radius: 8; -fx-padding: 16; }
+.chiffre { -fx-font-size: 28px; -fx-font-weight: bold; }
+.ligne { -fx-padding: 10 12; -fx-background-radius: 8; -fx-cursor: hand; -fx-background-color: -bg-card; }
+.ligne:hover { -fx-background-color: -sauge; }
+.rond { -fx-background-radius: 50; -fx-min-width: 36; -fx-min-height: 36; -fx-alignment: center; -fx-text-fill: white; -fx-font-weight: bold; }
+.label.rond, .sombre .label.rond { -fx-text-fill: white; }
+.login-aside .logo { -fx-background-color: #F8F5EF; -fx-text-fill: #023020; -fx-min-width: 72; -fx-min-height: 72; -fx-font-size: 34px; -fx-background-radius: 16; -fx-alignment: center; }

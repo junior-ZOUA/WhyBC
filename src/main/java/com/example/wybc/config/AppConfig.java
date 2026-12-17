@@ -30,7 +30,7 @@ public final class AppConfig {
     }
 
     public static String appName() {
-        return PROPS.getProperty("app.name", "WyBC");
+        return PROPS.getProperty("app.name", "WhyBC");
     }
 
     public static String primaryFont() {

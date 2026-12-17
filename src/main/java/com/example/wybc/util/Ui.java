@@ -117,7 +117,7 @@ public final class Ui {
     }
 
     public static HBox brandLogo() {
-        return row(10, badge("W", "logo"), text("WyBC", "h2"));
+        return row(10, badge("W", "logo"), text("WhyBC", "h2"));
     }
 
     public static void animateIn(Node node) {
@@ -328,5 +328,15 @@ public final class Ui {
                 stage.setHeight(nh);
             }
         });
+    }
+
+    private static final String[] TEINTES = {"#023020", "#164B3A", "#5B7067", "#8A5A2B"};
+
+    /** Pastille ronde à initiale, de couleur stable pour un même nom. */
+    public static Label avatar(String name) {
+        Label l = new Label(name.isBlank() ? "?" : name.substring(0, 1).toUpperCase());
+        l.getStyleClass().add("rond");
+        l.setStyle("-fx-background-color:" + TEINTES[Math.floorMod(name.hashCode(), TEINTES.length)] + ";");
+        return l;
     }
 }

@@ -91,25 +91,26 @@ public final class Modals {
         });
 
         VBox themeCard = box(8, "carte",
-                text("APPARENCE DE L'APPLICATION", "micro"),
+                text("Apparence", "micro"),
                 text("Choisis entre le thème clair (Ivoire) et le thème sombre (Vert nuit).", "petit"),
                 row(10, grow(lightBtn), grow(darkBtn)));
 
         Button netBtn = iconButton(
-                state.isOnlineMode() ? "En ligne · Internet actif" : "Mode local · Wi-Fi « WyBC-Salle »",
+                state.isOnlineMode() ? "En ligne · Internet actif" : "Mode local · Wi-Fi « WhyBC-Salle »",
                 state.isOnlineMode() ? Feather.WIFI : Feather.WIFI_OFF,
                 14,
                 () -> {});
         netBtn.setMaxWidth(Double.MAX_VALUE);
+        netBtn.setDisable(true);
         netBtn.setOnAction(e -> {
             nav.toggleOnlineMode();
             boolean online = state.isOnlineMode();
-            netBtn.setText(online ? "En ligne · Internet actif" : "Mode local · Wi-Fi « WyBC-Salle »");
+            netBtn.setText(online ? "En ligne · Internet actif" : "Mode local · Wi-Fi « WhyBC-Salle »");
             netBtn.setGraphic(ikon(online ? Feather.WIFI : Feather.WIFI_OFF, 14));
         });
 
         VBox networkCard = box(8, "carte",
-                text("CONNEXION & SYNCHRONISATION", "micro"),
+                text("Connexion et synchronisation", "micro"),
                 netBtn);
 
         Button logoutBtn = iconButton("Se déconnecter", Feather.LOG_OUT, 14, () -> {
@@ -133,10 +134,10 @@ public final class Modals {
         final Sujet[] current = {initial};
 
         Label badgeMeta = badge(current[0].matiere().toUpperCase() + " · " + current[0].niveau() + " · " + current[0].annee(), "pill");
-        Label authorLbl = text("Publié par " + current[0].auteur() + " · ↓ " + current[0].telechargements() + " téléchargements", "petit");
+        Label authorLbl = text("Publié par " + current[0].auteur() + " · " + current[0].telechargements() + " téléchargements", "petit");
 
         VBox previewCard = box(6, "carte",
-                text("APERÇU DU SUJET", "micro"),
+                text("Aperçu", "micro"),
                 text(current[0].apercu()));
 
         VBox files = box(6, "sable",
@@ -147,7 +148,7 @@ public final class Modals {
                         text(current[0].corrige() ? (current[0].fichierCorrige().isBlank() ? "Corrigé prêt (hors ligne)" : current[0].fichierCorrige()) : "Pas encore publié", "petit")));
 
         Button downloadBtn = iconButton(
-                current[0].telecharge() ? "Sujet téléchargé ✓" : "Télécharger hors ligne",
+                current[0].telecharge() ? "Sujet téléchargé" : "Télécharger hors ligne",
                 current[0].telecharge() ? Feather.CHECK_CIRCLE : Feather.DOWNLOAD,
                 13,
                 () -> {},
@@ -156,28 +157,23 @@ public final class Modals {
         downloadBtn.setOnAction(e -> {
             if (!current[0].telecharge()) {
                 current[0] = context.sujets().markDownloaded(current[0]);
-                downloadBtn.setText("Sujet téléchargé ✓");
+                downloadBtn.setText("Sujet téléchargé");
                 downloadBtn.setGraphic(ikon(Feather.CHECK_CIRCLE, 13));
                 downloadBtn.getStyleClass().add("sauge");
-                authorLbl.setText("Publié par " + current[0].auteur() + " · ↓ " + current[0].telechargements() + " téléchargements");
+                authorLbl.setText("Publié par " + current[0].auteur() + " · " + current[0].telechargements() + " téléchargements");
                 onChanged.run();
             }
         });
 
         Button corrigeBtn = iconButton("Voir corrigé", Feather.CHECK_CIRCLE, 13, () ->
-                info(owner, context, "Corrigé officiel — " + current[0].titre(),
-                        current[0].corrige()
-                                ? "Corrigé vérifié par " + current[0].auteur() + "\nFichier : "
-                                  + (current[0].fichierCorrige().isBlank() ? "Corrige_" + current[0].titre() + ".pdf" : current[0].fichierCorrige())
-                                  + "\n\nPoints clés de correction :\n• Rédigez chaque étape avec justification.\n• Vérifiez les cas limites et les unités."
-                                : "Aucun corrigé officiel n'a encore été publié pour ce sujet."));
+                PdfViewer.open(owner, current[0].fichierCorrige()));
         corrigeBtn.setDisable(!current[0].corrige());
 
         Button shareBtn = iconButton("Partager", Feather.SHARE_2, 13, () ->
                 shareSujetModal(owner, context, current[0], nav));
 
-        Button aiBtn = iconButton("Assistant IA", Feather.ZAP, 13, () ->
-                openAiAssistant(owner, context, current[0]), "btn-primary");
+        Button readBtn = iconButton("Lire le PDF", Feather.FILE_TEXT, 13, () ->
+                PdfViewer.open(owner, current[0].fichierSujet()), "btn-primary");
 
         VBox content = box(10, "",
                 row(8, badgeMeta, space(), badge(current[0].type(), "pill", "sauge")),
@@ -186,9 +182,9 @@ public final class Modals {
                 previewCard,
                 files);
         if (!current[0].consigne().isBlank()) {
-            content.getChildren().add(box(3, "carte", text("CONSIGNES ENSEIGNANT", "micro"), text(current[0].consigne(), "petit")));
+            content.getChildren().add(box(3, "carte", text("Consignes", "micro"), text(current[0].consigne(), "petit")));
         }
-        content.getChildren().add(row(8, downloadBtn, corrigeBtn, shareBtn, space(), aiBtn));
+        content.getChildren().add(row(8, downloadBtn, corrigeBtn, shareBtn, space(), readBtn));
         content.setPrefWidth(560);
 
         Dialog<ButtonType> d = dialog(owner, context, current[0].titre(), content);
@@ -222,56 +218,86 @@ public final class Modals {
         }
     }
 
-    private static void openAiAssistant(Window owner, AppContext context, Sujet sujet) {
-        VBox thread = box(8, "");
-        thread.setPadding(new Insets(4));
-        thread.getChildren().add(box(3, "bulle-autre",
-                text("Assistant IA · " + sujet.titre(), "micro"),
-                text("Bonjour " + context.state().userName() + " ! Pose-moi tes questions sur ce sujet pour obtenir des explications pas à pas.")));
-
-        ScrollPane scroll = scroll(thread);
-        scroll.setPrefHeight(230);
-        thread.heightProperty().addListener((o, a, b) -> scroll.setVvalue(1));
-
-        TextField input = new TextField();
-        input.setPromptText("Pose ta question sur un exercice…");
-
-        java.util.function.Consumer<String> ask = q -> {
-            if (q == null || q.isBlank()) return;
-            Label userBubble = text(q.strip(), "bulle-moi");
-            userBubble.setMaxWidth(380);
-            HBox userRow = row(0, space(), userBubble);
-
-            Label aiBubble = text(context.ai().reply(context.state(), sujet, q), "bulle-autre");
-            aiBubble.setMaxWidth(400);
-            HBox aiRow = row(0, aiBubble, space());
-
-            thread.getChildren().addAll(userRow, aiRow);
-            input.clear();
-        };
-
-        input.setOnAction(e -> ask.accept(input.getText()));
-
-        FlowPane suggestions = new FlowPane(6, 6);
-        for (String s : List.of("Expliquer l'exercice 1", "Donne-moi un indice", "Un autre exemple")) {
-            suggestions.getChildren().add(button(s, () -> ask.accept(s), "chip-btn"));
+    public static void nouvelleDiscussion(Window owner, AppContext context, Navigator nav) {
+        TextField nom = new TextField();
+        nom.setPromptText("Nom du contact ou du groupe");
+        CheckBox groupe = new CheckBox("Discussion de groupe");
+        if (confirm(owner, context, "Nouvelle discussion", box(10, "", nom, groupe), () -> !nom.getText().isBlank())) {
+            String name = nom.getText().strip();
+            context.chats().startConversation(name, groupe.isSelected()
+                    ? com.example.wybc.repository.ChatRepository.Category.GROUPE
+                    : com.example.wybc.repository.ChatRepository.Category.PRIVEE);
+            nav.openDiscussion(name);
         }
+    }
 
-        Label modeInfo = badge(context.state().isOnlineMode()
-                        ? "En ligne · Explications pas à pas"
-                        : "Hors ligne · Mode local actif",
-                "pill", context.state().isOnlineMode() ? "sauge" : "or-pill");
+    public static void creerCompte(Window owner, AppContext context) {
+        TextField prenom = champ("Ex. Awa");
+        TextField nom = champ("Ex. Koné");
+        TextField id = champ("Matricule ou e-mail universitaire");
+        javafx.scene.control.PasswordField mdp = new javafx.scene.control.PasswordField();
+        mdp.setPromptText("8 caractères minimum");
+        javafx.scene.control.PasswordField confirmation = new javafx.scene.control.PasswordField();
+        confirmation.setPromptText("Saisis-le à nouveau");
+        ComboBox<String> profil = new ComboBox<>();
+        profil.getItems().addAll("Étudiant", "Enseignant");
+        profil.setValue("Étudiant");
+        ComboBox<String> niveau = new ComboBox<>();
+        niveau.getItems().addAll("L1", "L2", "L3", "M1", "M2");
+        niveau.setPromptText("Choisir");
+        niveau.disableProperty().bind(profil.valueProperty().isEqualTo("Enseignant"));
+        profil.setMaxWidth(Double.MAX_VALUE);
+        niveau.setMaxWidth(Double.MAX_VALUE);
+        Label erreur = text("", "erreur");
 
-        VBox root = box(10, "",
-                row(10, ikon(Feather.ZAP, 16), text("Assistant IA", "h2"), space(), modeInfo),
-                scroll,
-                suggestions,
-                row(8, grow(input), iconButton("Envoyer", Feather.SEND, 13, () -> ask.accept(input.getText()), "vert")));
-        root.setPrefWidth(520);
+        VBox form = box(14, "",
+                box(2, "", text("Créer un compte", "h2"), text("Tous les champs sont obligatoires.", "petit")),
+                text("Identité", "fort"), divider("divider-clair"),
+                grid(2, 12, 0, List.of(saisie("Prénom", prenom), saisie("Nom", nom)), null),
+                grid(2, 12, 0, List.of(saisie("Profil", profil), saisie("Niveau", niveau)), null),
+                text("Accès", "fort"), divider("divider-clair"),
+                saisie("Identifiant", id),
+                grid(2, 12, 0, List.of(saisie("Mot de passe", mdp), saisie("Confirmation", confirmation)), null),
+                erreur);
+        form.setPrefWidth(520);
 
-        Dialog<ButtonType> d = dialog(owner, context, "Assistant IA · " + sujet.titre(), root);
-        d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        d.showAndWait();
+        Dialog<ButtonType> d = dialog(owner, context, "Créer un compte", form);
+        ButtonType creer = new ButtonType("Créer mon compte", ButtonBar.ButtonData.OK_DONE);
+        ButtonType annuler = new ButtonType("Annuler", ButtonBar.ButtonData.CANCEL_CLOSE);
+        d.getDialogPane().getButtonTypes().addAll(creer, annuler);
+        Button ok = (Button) d.getDialogPane().lookupButton(creer);
+        ok.getStyleClass().add("btn-primary");
+        ok.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
+            boolean prof = "Enseignant".equals(profil.getValue());
+            String message;
+            if (prenom.getText().isBlank() || nom.getText().isBlank() || id.getText().isBlank()) {
+                message = "Renseigne ton prénom, ton nom et ton identifiant.";
+            } else if (!prof && niveau.getValue() == null) {
+                message = "Choisis ton niveau.";
+            } else if (!mdp.getText().equals(confirmation.getText())) {
+                message = "Les deux mots de passe sont différents.";
+            } else {
+                message = context.auth().register(prenom.getText().strip() + " " + nom.getText().strip(),
+                        id.getText(), mdp.getText(), prof, prof ? "" : niveau.getValue());
+            }
+            if (message != null) {
+                erreur.setText(message);
+                e.consume();
+            }
+        });
+        if (d.showAndWait().filter(b -> b == creer).isPresent()) {
+            info(owner, context, "Compte créé", "Ton compte est prêt. Connecte-toi avec ton identifiant et ton mot de passe.");
+        }
+    }
+
+    private static TextField champ(String invite) {
+        TextField t = new TextField();
+        t.setPromptText(invite);
+        return t;
+    }
+
+    private static VBox saisie(String libelle, javafx.scene.control.Control control) {
+        return box(4, "", text(libelle, "petit", "fort"), control);
     }
 
     public static void creerGroupe(Window owner, AppContext context, Navigator nav, Runnable onCreated) {
@@ -343,7 +369,7 @@ public final class Modals {
         var subject = combo("Informatique", "Mathématiques", "Physique", "Génie logiciel", "Réseaux");
         var level = combo("L1", "L2", "L3");
         var year = combo("2026", "2025", "2024", "2023", "2022");
-        var targetClass = combo("La promo L2 GL", "Physique L1", "Aucune notification");
+        var targetClass = combo(java.util.stream.Stream.concat(context.groupes().filterByType("Classe").stream().map(g -> g.nom()), java.util.stream.Stream.of("Aucune notification")).toArray(String[]::new));
         subject.setMaxWidth(Double.MAX_VALUE);
         level.setMaxWidth(Double.MAX_VALUE);
         year.setMaxWidth(Double.MAX_VALUE);
@@ -366,7 +392,7 @@ public final class Modals {
         Button pickSujet = iconButton("Joindre le sujet…", Feather.PAPERCLIP, 13, () -> {
             File f = chooseDoc(owner, "Choisir le document du sujet");
             if (f != null) {
-                sujetFile[0] = f.getName();
+                sujetFile[0] = f.getAbsolutePath();
                 sujetFileLbl.setText(f.getName());
                 paper.setSelected(true);
             }
@@ -374,7 +400,7 @@ public final class Modals {
         Button pickCorrige = iconButton("Joindre le corrigé…", Feather.PAPERCLIP, 13, () -> {
             File f = chooseDoc(owner, "Choisir le fichier de correction");
             if (f != null) {
-                corrigeFile[0] = f.getName();
+                corrigeFile[0] = f.getAbsolutePath();
                 corrigeFileLbl.setText(f.getName());
                 answer.setSelected(true);
             }
@@ -465,8 +491,7 @@ public final class Modals {
         FileChooser fc = new FileChooser();
         fc.setTitle(dialogTitle);
         fc.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Documents (PDF, Word, Images)", "*.pdf", "*.doc", "*.docx", "*.png", "*.jpg"),
-                new FileChooser.ExtensionFilter("Tous les fichiers", "*.*"));
+                new FileChooser.ExtensionFilter("Documents PDF", "*.pdf"));
         return fc.showOpenDialog(owner);
     }
 }

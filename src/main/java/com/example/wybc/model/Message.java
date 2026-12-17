@@ -10,9 +10,9 @@ public record Message(
 ) {
     public enum Status {
         ENVOI("Envoi…"),
-        LOCAL("Distribué local ✓"),
-        DISTRIBUE("Distribué ✓✓"),
-        LU("Lu ✓✓");
+        LOCAL("Distribué en local"),
+        DISTRIBUE("Distribué"),
+        LU("Lu");
 
         private final String label;
 

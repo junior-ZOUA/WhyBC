@@ -34,21 +34,10 @@ public final class GroupesView {
 
         List<VBox> cards = context.groupes().filterByType(filter).stream()
                 .map(g -> {
-                    boolean isOr = g.type().equals("Projet") || g.type().equals("Révision");
-                    Label cat = badge(g.type().toUpperCase(), "pill");
-                    if (isOr) cat.getStyleClass().add("texte-or");
-
-                    Label openLbl = text("Ouvrir le groupe", "petit", "fort");
-                    HBox linkRow = row(6, openLbl, space(), ikon(Feather.ARROW_RIGHT, 13));
-
-                    VBox card = box(5, g.type().equals("Projet") ? "bande-or" : "bande-verte",
-                            cat,
-                            text(g.nom(), "h3"),
-                            text(g.detail(), "petit"),
-                            text(g.membres() + " membre(s)", "petit"),
-                            vspace(),
-                            divider("divider-clair"),
-                            linkRow);
+                    VBox card = box(10, "tuile",
+                            row(10, com.example.wybc.util.Ui.avatar(g.nom()),
+                                    grow(box(2, "", text(g.nom(), "fort"), text(g.detail(), "petit")))),
+                            row(8, badge(g.type(), "pill", "sauge"), space(), text(g.membres() + " membres", "petit")));
                     card.setCursor(Cursor.HAND);
                     card.setOnMouseClicked(e -> nav.openDiscussion(g.nom()));
                     return card;
@@ -61,8 +50,8 @@ public final class GroupesView {
 
         HBox top = row(16,
                 grow(box(2, "",
-                        badge("TES ESPACES", "pill"),
-                        text("On travaille mieux ensemble.", "titre"),
+                        
+                        text("Groupes", "titre"),
                         text("Un groupe pour le cours, un autre pour le projet — à toi de choisir.", "petit"))),
                 createBtn);
 
@@ -78,7 +67,7 @@ public final class GroupesView {
         Runnable relayout = () -> {
             double w = gridScroll.getViewportBounds().getWidth();
             if (w <= 0) w = 900;
-            int cols = w >= 1040 ? 4 : w >= 680 ? 3 : w >= 430 ? 2 : 1;
+            int cols = w >= 980 ? 3 : w >= 620 ? 2 : 1;
             if (cols != lastCols[0]) {
                 lastCols[0] = cols;
                 GridPane grid = grid(cols, 12, 12, cards, null);
@@ -91,8 +80,8 @@ public final class GroupesView {
         HBox footer = row(10,
                 text("Le groupe de ta classe est créé automatiquement.", "fort"),
                 space(),
-                text("Tu peux rejoindre ou quitter les autres à tout moment.", "sage-texte", "petit"));
-        footer.getStyleClass().add("sombre-barre");
+                text("Tu peux rejoindre ou quitter les autres à tout moment.", "petit"));
+        
 
         VBox body = box(10, "", top, sub, gridScroll, footer);
         body.setPadding(new Insets(12, 28, 16, 28));

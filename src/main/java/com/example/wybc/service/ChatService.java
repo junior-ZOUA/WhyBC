@@ -77,7 +77,7 @@ public final class ChatService {
 
     private void sendMessage(boolean online, String conversation, String text) {
         if (text == null || text.isBlank()) return;
-        var status = online ? Message.Status.DISTRIBUE : Message.Status.LOCAL;
+        var status = Message.Status.ENVOI;
         repository.append(conversation, new Message("Moi", text.strip(), now(), status, null, false));
     }
 
@@ -91,13 +91,13 @@ public final class ChatService {
 
     private void attachFile(boolean online, String conversation, String fileName) {
         if (fileName == null || fileName.isBlank()) return;
-        var status = online ? Message.Status.DISTRIBUE : Message.Status.LOCAL;
+        var status = Message.Status.ENVOI;
         repository.append(conversation, new Message("Moi", "Fichier : " + fileName.strip(), now(), status, null, false));
     }
 
     public void shareSubject(AppState state, String conversation, Sujet sujet, String note) {
         if (sujet == null) return;
-        var status = state.isOnlineMode() ? Message.Status.DISTRIBUE : Message.Status.LOCAL;
+        var status = Message.Status.ENVOI;
         String text = (note == null || note.isBlank())
                 ? "Partage du sujet : " + sujet.titre()
                 : note.strip();

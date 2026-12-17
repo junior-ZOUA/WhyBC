@@ -39,7 +39,7 @@ public final class SujetsView {
         String[] selectedType = {"Tous"};
         String[] selectedYear = {"Toutes"};
         boolean[] cardViewMode = {true};
-        var sort = combo("Plus récent", "Titre A → Z");
+        var sort = combo("Plus récent", "Titre (A-Z)");
 
         VBox cardsList = box(8, "");
         cardsList.setPadding(new Insets(2, 4, 2, 0));
@@ -159,9 +159,9 @@ public final class SujetsView {
 
         VBox sideContent = box(8, "sable",
                 row(8, ikon(Feather.SLIDERS, 14), text("Affiner", "h3"), space(), resetBtn),
-                text("NIVEAU", "micro"), levelGroup,
-                text("TYPE DE DOCUMENT", "micro"), typeGroup,
-                text("ANNÉE", "micro"), yearGroup);
+                text("Niveau", "micro"), levelGroup,
+                text("Type", "micro"), typeGroup,
+                text("Année", "micro"), yearGroup);
         sideContent.setPadding(new Insets(14, 14, 14, 14));
 
         ScrollPane sideScroll = scroll(sideContent);
@@ -184,8 +184,8 @@ public final class SujetsView {
 
         HBox top = row(16,
                 grow(box(2, "",
-                        badge("LA BIBLIOTHÈQUE", "pill"),
-                        text("Les sujets qui font avancer.", "titre"),
+                        
+                        text("Sujets", "titre"),
                         text("Des archives claires, faites pour retrouver vite (aperçu, hors-ligne, partage et IA).", "petit"))));
         if (context.state().isProf()) {
             top.getChildren().add(iconButton("Publier un sujet", Feather.PLUS, 14,
@@ -207,7 +207,7 @@ public final class SujetsView {
     private static Region sujetCard(Window owner, AppContext context, Navigator nav, Sujet s) {
         boolean prof = context.state().isProf();
         String meta = s.niveau() + " · " + s.annee() + " · " + s.auteur()
-                + (s.telecharge() ? " · ✓ Hors ligne" : "");
+                + (s.telecharge() ? " · Hors ligne" : "");
 
         Button actionBtn = iconButton(
                 prof ? "Modifier" : "Ouvrir",
@@ -217,9 +217,9 @@ public final class SujetsView {
                 prof ? "button" : "btn-primary");
 
         HBox h = row(12,
-                badge("W", "vignette"),
+                ikon(Feather.FILE_TEXT, 16),
                 grow(box(2, "",
-                        text(s.matiere().toUpperCase(), "micro"),
+                        text(s.matiere(), "micro"),
                         text(s.titre(), "fort"),
                         text(meta, "petit"))),
                 badge(s.type(), "pill", "sauge"),
@@ -254,14 +254,14 @@ public final class SujetsView {
                 }
                 Label titleLbl = text(s.titre(), "fort");
                 titleLbl.setWrapText(false);
-                String meta = s.matiere() + " · " + s.auteur() + (s.telecharge() ? " · ✓ Hors ligne" : "");
+                String meta = s.matiere() + " · " + s.auteur() + (s.telecharge() ? " · Hors ligne" : "");
                 Label metaLbl = text(meta, "petit");
                 metaLbl.setWrapText(false);
                 setGraphic(box(1, "", titleLbl, metaLbl));
             }
         });
 
-        TableColumn<Sujet, String> levelCol = new TableColumn<>("NIVEAU");
+        TableColumn<Sujet, String> levelCol = new TableColumn<>("Niveau");
         levelCol.setMaxWidth(85);
         levelCol.setMinWidth(68);
         levelCol.setCellValueFactory(p -> new SimpleStringProperty(p.getValue().niveau()));
@@ -273,7 +273,7 @@ public final class SujetsView {
             }
         });
 
-        TableColumn<Sujet, String> yearCol = new TableColumn<>("ANNÉE");
+        TableColumn<Sujet, String> yearCol = new TableColumn<>("Année");
         yearCol.setMaxWidth(80);
         yearCol.setMinWidth(64);
         yearCol.setCellValueFactory(p -> new SimpleStringProperty("" + p.getValue().annee()));

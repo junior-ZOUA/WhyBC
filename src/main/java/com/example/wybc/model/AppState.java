@@ -11,10 +11,15 @@ public final class AppState {
     private boolean sidebarCollapsed;
     private String teacherBanner = "";
     private String activeRoute = "Accueil";
-    private final Map<String, Integer> unread = new HashMap<>(Map.of(
-            "La promo L2 GL", 3,
-            "Koffi Yao", 1
-    ));
+    private final Map<String, Integer> unread = new HashMap<>();
+    private String nom = "";
+    private String niveau = "";
+
+    /** Profil renvoyé par le backend après connexion. */
+    public void setUser(String nom, String niveau) {
+        this.nom = nom == null ? "" : nom.strip();
+        this.niveau = niveau == null ? "" : niveau.strip();
+    }
 
     public boolean isProf() {
         return prof;
@@ -95,15 +100,18 @@ public final class AppState {
     }
 
     public String userName() {
-        return prof ? "Mme Traoré" : "Jordan";
+        if (!nom.isEmpty()) return nom;
+        return prof ? "Enseignant" : "Étudiant";
     }
 
     public String userRole() {
-        return prof ? "Enseignante" : "Étudiant · L2";
+        String role = prof ? "Enseignant" : "Étudiant";
+        return niveau.isEmpty() ? role : role + " · " + niveau;
     }
 
     public String userInitials() {
-        return prof ? "MT" : "JD";
+        String n = userName();
+        return n.substring(0, Math.min(2, n.length())).toUpperCase();
     }
 
     public void resetSession() {

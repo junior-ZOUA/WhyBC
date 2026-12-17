@@ -5,270 +5,153 @@ import static com.example.wybc.util.Ui.*;
 import com.example.wybc.config.AppContext;
 import com.example.wybc.controller.Navigator;
 import com.example.wybc.model.Message;
-import com.example.wybc.repository.ChatRepository;
-import com.example.wybc.util.Formatters;
+import com.example.wybc.util.Ui;
+import java.util.HashMap;
+import java.util.Map;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import org.kordamp.ikonli.feather.Feather;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/** Messagerie : liste des conversations à gauche, fil de discussion à droite. */
 public final class DiscussionsView {
+    private static final Map<String, String> BROUILLONS = new HashMap<>();
+
     private DiscussionsView() {}
 
     public static Node build(Window owner, AppContext context, String current, Navigator nav, Runnable refreshSidebar) {
         var state = context.state();
-        context.chats().openConversation(state, current);
+        var chats = context.chats();
+        chats.openConversation(state, current);
         refreshSidebar.run();
 
-        TextField convSearch = new TextField();
-        convSearch.setPromptText("Rechercher une discussion…");
-        convSearch.getStyleClass().add("bare-input");
-        HBox searchWrap = row(8, ikon(Feather.SEARCH, 13, "ikon-muted"), grow(convSearch));
-        searchWrap.getStyleClass().add("input-shell");
-        bindFocus(searchWrap, convSearch);
-
-        String[] activeCat = {"Toutes"};
-        List<Button> catButtons = new ArrayList<>();
-        HBox catFilters = row(5);
-        List<String> cats = state.isProf()
-                ? List.of("Toutes", "Collègues", "Classes", "Étudiants")
-                : List.of("Toutes", "Groupes", "Privées");
-
-        ListView<String> convList = new ListView<>();
-        convList.setStyle("-fx-background-color:transparent;-fx-border-width:0;-fx-padding:0;");
-        VBox.setVgrow(convList, Priority.ALWAYS);
-
-        String[] activeConv = {current};
-
-        Runnable fillConvs = () -> {
-            var list = context.chats().filterConversations(convSearch.getText(), activeCat[0], state.isProf());
-            convList.getItems().setAll(list);
-            if (list.contains(activeConv[0])) {
-                convList.getSelectionModel().select(activeConv[0]);
-            }
-        };
-
-        for (String c : cats) {
-            Button b = button(c, () -> {
-                activeCat[0] = c;
-                for (Button cb : catButtons) {
-                    cb.getStyleClass().remove("vert");
-                    if (cb.getText().equals(activeCat[0])) cb.getStyleClass().add("vert");
-                }
-                fillConvs.run();
-            }, "chip-btn");
-            b.setPadding(new Insets(4, 9, 4, 9));
-            if (c.equals("Toutes")) b.getStyleClass().add("vert");
-            catButtons.add(b);
-            catFilters.getChildren().add(b);
-        }
-
-        convList.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(String name, boolean empty) {
-                super.updateItem(name, empty);
-                if (empty || name == null) {
-                    setGraphic(null);
-                    setText(null);
-                    return;
-                }
-                Message last = context.chats().lastMessageOrNull(name);
-                Label preview = text(last == null ? "Aucun message" : last.contenu(), "petit");
+        // Liste des conversations
+        TextField search = new TextField();
+        search.setPromptText("Rechercher une discussion");
+        ComboBox<String> filter = new ComboBox<>();
+        filter.getItems().addAll("Toutes", "Privées", "Groupes");
+        filter.setValue("Toutes");
+        filter.setMaxWidth(Double.MAX_VALUE);
+        VBox list = box(2, "");
+        Runnable fill = () -> {
+            list.getChildren().clear();
+            for (String name : chats.filterConversations(search.getText(), filter.getValue(), state.isProf())) {
+                Message last = chats.lastMessageOrNull(name);
+                Label preview = text(last == null ? "Aucun message" : (last.isMine() ? "Vous : " : "") + last.contenu().replace('\n', ' '), "petit");
                 preview.setWrapText(false);
-                VBox info = grow(box(2, "", text(name, "fort"), preview));
+                VBox info = box(2, "", text(name, "fort"), preview);
                 info.setMinWidth(0);
-
-                HBox item = row(10, badge(Formatters.initials(name), "avatar", "avatar-warm"), info);
-                int unreadCount = state.unreadFor(name);
-                if (unreadCount > 0) item.getChildren().add(badge("" + unreadCount, "compteur"));
-                setGraphic(item);
-                setText(null);
+                info.setPrefWidth(150);
+                HBox item = row(10, Ui.avatar(name), grow(info), text(last == null ? "" : last.heure(), "petit"));
+                if (state.unreadFor(name) > 0) item.getChildren().add(badge("" + state.unreadFor(name), "compteur"));
+                item.getStyleClass().add("conversation");
+                if (name.equals(current)) item.getStyleClass().add("active");
+                item.setOnMouseClicked(e -> nav.openDiscussion(name));
+                list.getChildren().add(item);
             }
-        });
-
-        convSearch.textProperty().addListener((o, a, b) -> fillConvs.run());
-        fillConvs.run();
-
-        Button newChatBtn = new Button();
-        newChatBtn.setGraphic(ikon(Feather.PLUS, 14));
-        newChatBtn.getStyleClass().add("btn-primary");
-        newChatBtn.setPadding(new Insets(5, 8, 5, 8));
-        newChatBtn.setTooltip(new Tooltip("Nouvelle discussion privée"));
-        newChatBtn.setOnAction(e -> openNewChatModal(owner, context, activeConv, fillConvs, () -> nav.openDiscussion(activeConv[0])));
-
-        VBox side = box(8, "chat-sidebar",
-                row(8, text("Tes conversations", "h3"), space(), newChatBtn),
-                searchWrap,
-                catFilters,
-                convList);
-        side.setMinWidth(210);
-        side.setPrefWidth(275);
-        side.setMaxWidth(380);
-
-        VBox messages = box(8, "");
-        messages.setPadding(new Insets(4, 8, 4, 4));
-
-        Label headerTitle = text(current, "h3");
-        Label headerSub = text(memberSubtitle(context, current), "petit");
-        Label headerAvatar = badge(Formatters.initials(current), "avatar", "avatar-warm");
-        Label catBadge = badge(context.chats().categoryLabel(current), "pill-ivoire");
-
-        Runnable fillMessages = () -> {
-            messages.getChildren().setAll(row(8, space(), badge("AUJOURD’HUI", "pill"), space()));
-            for (Message m : context.chats().messagesFor(activeConv[0])) {
-                if (m.systeme()) {
-                    messages.getChildren().add(row(8, space(), badge(m.contenu(), "pill-ivoire"), space()));
-                    continue;
-                }
-                VBox bubbleBox = box(4, m.isMine() ? "bulle-moi" : "bulle-autre");
-                bubbleBox.setMaxWidth(450);
-
-                if (m.pieceJointeSujet() != null) {
-                    var s = m.pieceJointeSujet();
-                    HBox sujetCard = row(10,
-                            badge("PDF", "pill"),
-                            grow(box(1, "",
-                                    text(s.titre(), "fort"),
-                                    text(s.niveau() + " · " + s.annee() + " · " + s.type(), "petit"))),
-                            ikon(Feather.ARROW_UP_RIGHT, 14));
-                    sujetCard.getStyleClass().add("shared-sujet-card");
-                    sujetCard.setOnMouseClicked(e -> Modals.openSujet(owner, context, s, nav, () -> nav.openDiscussion(activeConv[0])));
-                    bubbleBox.getChildren().add(sujetCard);
-                }
-                if (!m.contenu().isBlank()) {
-                    bubbleBox.getChildren().add(text(m.contenu()));
-                }
-                String meta = m.isMine() ? m.heure() + " · " + m.statut().label() : m.heure();
-                bubbleBox.getChildren().add(text(meta, "micro"));
-
-                VBox v = box(2, "", text(m.auteur(), "petit"), bubbleBox);
-                v.setAlignment(m.isMine() ? Pos.TOP_RIGHT : Pos.TOP_LEFT);
-                messages.getChildren().add(v);
-            }
+            if (list.getChildren().isEmpty()) list.getChildren().add(text("Aucune discussion trouvée", "petit"));
         };
-        fillMessages.run();
+        search.textProperty().addListener((o, a, b) -> fill.run());
+        filter.setOnAction(e -> fill.run());
+        fill.run();
+        ScrollPane listScroll = Ui.scroll(list);
+        VBox.setVgrow(listScroll, Priority.ALWAYS);
+        VBox left = box(8, "chat-sidebar",
+                row(8, text("Discussions", "h2"), space(), iconButton("Nouvelle", Feather.EDIT, 14,
+                        () -> Modals.nouvelleDiscussion(owner, context, nav), "btn-primary")),
+                search, filter, listScroll);
+        left.setPadding(new Insets(12));
+        left.setPrefWidth(320);
+        left.setMinWidth(280);
 
-        convList.getSelectionModel().selectedItemProperty().addListener((o, oldVal, newVal) -> {
-            if (newVal != null && !newVal.equals(activeConv[0])) {
-                activeConv[0] = newVal;
-                context.chats().openConversation(state, newVal);
-                refreshSidebar.run();
-                headerAvatar.setText(Formatters.initials(newVal));
-                headerTitle.setText(newVal);
-                headerSub.setText(memberSubtitle(context, newVal));
-                catBadge.setText(context.chats().categoryLabel(newVal));
-                fillMessages.run();
-                fillConvs.run();
-            }
-        });
-
-        ScrollPane msgScroll = scroll(messages);
-        messages.heightProperty().addListener((o, a, b) -> msgScroll.setVvalue(1));
-
-        TextField input = new TextField();
-        input.setPromptText("Écrire un message…");
+        // Fil de discussion
+        VBox thread = box(6, "");
+        thread.setPadding(new Insets(12, 24, 12, 24));
+        ScrollPane threadScroll = Ui.scroll(thread);
+        VBox.setVgrow(threadScroll, Priority.ALWAYS);
+        TextArea input = new TextArea(BROUILLONS.getOrDefault(current, ""));
+        input.setPromptText("Écrire un message");
+        input.setWrapText(true);
+        input.setPrefRowCount(2);
+        input.textProperty().addListener((o, a, b) -> BROUILLONS.put(current, b));
         Runnable send = () -> {
-            if (!input.getText().isBlank()) {
-                context.chats().sendMessage(state, activeConv[0], input.getText());
-                input.clear();
-                fillMessages.run();
-                fillConvs.run();
-                input.requestFocus();
+            if (input.getText().isBlank()) return;
+            chats.sendMessage(state, current, input.getText());
+            input.clear();
+            nav.openDiscussion(current);
+        };
+        input.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() != KeyCode.ENTER) return;
+            e.consume();
+            if (e.isShiftDown()) input.insertText(input.getCaretPosition(), "\n");
+            else send.run();
+        });
+
+        TextField find = new TextField();
+        find.setPromptText("Rechercher dans la discussion");
+        Runnable messages = () -> {
+            thread.getChildren().clear();
+            String q = find.getText().toLowerCase();
+            for (Message m : chats.messagesFor(current)) {
+                if (!m.contenu().toLowerCase().contains(q)) continue;
+                VBox bubble = box(4, m.isMine() ? "bulle-moi" : "bulle-autre");
+                if (!m.isMine()) bubble.getChildren().add(text(m.auteur(), "petit", "fort"));
+                bubble.getChildren().add(text(m.contenu()));
+                if (m.pieceJointeSujet() != null) {
+                    bubble.getChildren().add(iconButton(m.pieceJointeSujet().titre(), Feather.FILE_TEXT, 14,
+                            () -> Modals.openSujet(owner, context, m.pieceJointeSujet(), nav, () -> nav.openDiscussion(current))));
+                }
+                String status = m.isMine() ? (m.statut() == Message.Status.ENVOI ? " · En attente" : " · " + m.statut().label()) : "";
+                bubble.getChildren().add(text(m.heure() + status, "petit"));
+                bubble.setMaxWidth(460);
+                MenuItem reply = new MenuItem("Répondre");
+                reply.setOnAction(e -> {
+                    input.setText("« " + m.contenu() + " »\n");
+                    input.requestFocus();
+                    input.positionCaret(input.getLength());
+                });
+                MenuItem copy = new MenuItem("Copier");
+                copy.setOnAction(e -> {
+                    var content = new ClipboardContent();
+                    content.putString(m.contenu());
+                    Clipboard.getSystemClipboard().setContent(content);
+                });
+                ContextMenu menu = new ContextMenu(reply, copy);
+                bubble.setOnContextMenuRequested(e -> menu.show(bubble, e.getScreenX(), e.getScreenY()));
+                HBox line = new HBox(bubble);
+                line.setAlignment(m.isMine() ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+                thread.getChildren().add(line);
             }
         };
-        input.setOnAction(e -> send.run());
+        find.textProperty().addListener((o, a, b) -> messages.run());
+        messages.run();
+        thread.heightProperty().addListener((o, a, b) -> threadScroll.setVvalue(1));
 
-        Button fileBtn = iconButton("Fichier", Feather.PAPERCLIP, 13, () -> {
-            var f = new FileChooser().showOpenDialog(owner);
-            if (f != null) {
-                context.chats().attachFile(state, activeConv[0], f.getName());
-                fillMessages.run();
-                fillConvs.run();
+        HBox header = row(10, Ui.avatar(current),
+                box(2, "", text(current, "fort"), text(chats.categoryLabel(current), "petit")), space(), find);
+        header.setPadding(new Insets(10, 16, 10, 16));
+        Button attach = iconButton("Joindre", Feather.PAPERCLIP, 14, () -> {
+            var file = new FileChooser().showOpenDialog(owner);
+            if (file != null) {
+                chats.attachFile(state, current, file.getName());
+                nav.openDiscussion(current);
             }
         });
-        Button sendBtn = iconButton("Envoyer", Feather.SEND, 13, send, "vert");
-
-        boolean online = state.isOnlineMode();
-        HBox networkBanner = row(8,
-                ikon(online ? Feather.WIFI : Feather.WIFI_OFF, 13),
-                text(online
-                        ? "En ligne · Messages livrés via Internet"
-                        : "Mode local · Wi-Fi « WyBC-Salle » — Synchronisation auto au retour d'Internet", "petit", "fort"),
-                space(),
-                button(online ? "Simuler coupure" : "Rétablir Internet", nav::toggleOnlineMode, "lien-btn"));
-        networkBanner.getStyleClass().add(online ? "banner-online" : "banner-local");
-
-        HBox chatHeader = row(12,
-                headerAvatar,
-                grow(box(1, "", headerTitle, headerSub)),
-                catBadge);
-
-        VBox chat = grow(box(9, "",
-                chatHeader,
-                networkBanner,
-                divider("divider-clair"),
-                msgScroll,
-                row(8, grow(input), fileBtn, sendBtn)));
-        chat.setPadding(new Insets(14, 18, 14, 18));
-
-        SplitPane chatShell = new SplitPane(side, chat);
-        chatShell.getStyleClass().addAll("chat-shell", "inner-split");
-        SplitPane.setResizableWithParent(side, false);
-        chatShell.setDividerPositions(0.30);
-        chatShell.setMinHeight(0);
-        VBox.setVgrow(chatShell, Priority.ALWAYS);
-
-        Label modeBadge = badge(online ? "EN LIGNE" : "MODE LOCAL ACTIF", "pill", online ? "sauge" : "or-pill");
-        modeBadge.setGraphic(ikon(online ? Feather.WIFI : Feather.WIFI_OFF, 12));
-
-        VBox body = box(10, "",
-                row(12, text("Discussions", "titre"), modeBadge, space(),
-                        text("Glisser la séparation pour ajuster la liste", "petit")),
-                chatShell);
-        body.setPadding(new Insets(12, 28, 16, 28));
-        body.setMinHeight(0);
-        return body;
-    }
-
-    private static void openNewChatModal(Window owner, AppContext context, String[] activeConv,
-                                         Runnable fillConvs, Runnable onSelected) {
-        var combo = new ComboBox<String>();
-        combo.getItems().addAll(context.groupes().availableContacts());
-        if (!combo.getItems().isEmpty()) combo.setValue(combo.getItems().get(0));
-        combo.setMaxWidth(Double.MAX_VALUE);
-
-        VBox box = box(10, "",
-                text("Démarrer une discussion", "h2"),
-                text("Choisis un camarade ou contact :", "petit"),
-                combo);
-        box.setPrefWidth(360);
-
-        Dialog<ButtonType> d = new Dialog<>();
-        d.initOwner(owner);
-        d.setTitle("Nouvelle discussion");
-        d.getDialogPane().setContent(box);
-        d.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
-        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-
-        if (d.showAndWait().filter(b -> b == ButtonType.OK).isPresent() && combo.getValue() != null) {
-            String target = combo.getValue();
-            context.chats().startConversation(target, ChatRepository.Category.PRIVEE);
-            activeConv[0] = target;
-            fillConvs.run();
-            onSelected.run();
-        }
-    }
-
-    private static String memberSubtitle(AppContext context, String name) {
-        return context.groupes().memberCountFor(name) + " membres · " + context.chats().categoryLabel(name);
+        HBox composer = row(8, attach, grow(input), iconButton("Envoyer", Feather.SEND, 14, send, "btn-primary"));
+        composer.setPadding(new Insets(10, 16, 12, 16));
+        VBox right = box(0, "", header, divider("divider-clair"), threadScroll, composer);
+        HBox.setHgrow(right, Priority.ALWAYS);
+        javafx.application.Platform.runLater(input::requestFocus);
+        HBox shell = new HBox(left, right);
+        shell.getStyleClass().add("chat-shell");
+        return shell;
     }
 }

@@ -23,7 +23,7 @@ public class MainController implements Navigator {
 
     private final AppContext context = new AppContext();
     private SidebarComponent sidebarComponent;
-    private String currentDiscussion = "La promo L2 GL";
+    private String currentDiscussion = "";
     private boolean dividerHooked;
 
     @FXML
@@ -76,6 +76,7 @@ public class MainController implements Navigator {
     @Override
     public void logout() {
         context.auth().logout(context.state());
+        shell.getStyleClass().remove("prof");
         context.state().setSidebarCollapsed(false);
         workspace.getItems().setAll(contentHost);
         show(LoginView.build(context, this));
@@ -84,13 +85,13 @@ public class MainController implements Navigator {
     @Override
     public void go(String route) {
         context.state().setActiveRoute(route);
+        applyRole();
         ensureSidebarLayout();
         sidebarComponent.render();
         Node view = switch (route) {
             case AppConfig.ROUTE_SUJETS -> SujetsView.build(window(), context, this);
             case AppConfig.ROUTE_GROUPES -> showGroupesView("Tous");
-            case AppConfig.ROUTE_DISCUSSIONS ->
-                    DiscussionsView.build(window(), context, currentDiscussion, this, sidebarComponent::render);
+            case AppConfig.ROUTE_DISCUSSIONS -> discussions();
             default -> context.state().isProf()
                     ? TeacherHomeView.build(window(), context, this)
                     : StudentHomeView.build(window(), context, this);
@@ -136,6 +137,25 @@ public class MainController implements Navigator {
         } else {
             show(LoginView.build(context, this));
         }
+    }
+
+    /** Couleur d'accent selon le profil connecté : indigo (étudiant) ou sarcelle (enseignant). */
+    private void applyRole() {
+        shell.getStyleClass().remove("prof");
+        if (context.state().isProf()) shell.getStyleClass().add("prof");
+    }
+
+    private Node discussions() {
+        var names = context.chats().filterConversations("", "Toutes", context.state().isProf());
+        if (currentDiscussion.isBlank() && !names.isEmpty()) currentDiscussion = names.get(0);
+        if (currentDiscussion.isBlank()) {
+            var empty = new javafx.scene.control.Label("Aucune conversation pour le moment.");
+            var start = new javafx.scene.control.Button("Nouvelle discussion");
+            start.getStyleClass().add("btn-primary");
+            start.setOnAction(e -> com.example.wybc.view.Modals.nouvelleDiscussion(window(), context, this));
+            return new StackPane(new javafx.scene.layout.VBox(12, empty, start) {{ setAlignment(javafx.geometry.Pos.CENTER); }});
+        }
+        return DiscussionsView.build(window(), context, currentDiscussion, this, sidebarComponent::render);
     }
 
     private Node showGroupesView(String filter) {

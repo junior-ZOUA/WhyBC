@@ -59,7 +59,7 @@ public final class SidebarComponent {
             boolean active = item.route.equals(state.activeRoute());
             Button btn = new Button();
             btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-            btn.getStyleClass().add("nav-item");
+            btn.getStyleClass().add("sidebar-nav");
             if (active) btn.getStyleClass().add("active");
 
             String tip = item.count > 0 ? item.route + " (" + item.count + ")" : item.route;
@@ -97,7 +97,6 @@ public final class SidebarComponent {
         modeBtn.getStyleClass().addAll("status-pill", "sidebar-rail-btn");
         if (!online) modeBtn.getStyleClass().add("offline");
         modeBtn.setTooltip(new Tooltip(online ? "En ligne · Cliquer pour passer en mode local" : "Mode local Wi-Fi · Cliquer pour rétablir"));
-        modeBtn.setOnAction(e -> nav.toggleOnlineMode());
 
         boolean dark = state.isDarkMode();
         Button themeBtn = new Button();
@@ -160,7 +159,7 @@ public final class SidebarComponent {
             btn.setPrefHeight(40);
             btn.setMaxHeight(40);
             btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-            btn.getStyleClass().add("nav-item");
+            btn.getStyleClass().add("sidebar-nav");
             if (active) btn.getStyleClass().add("active");
             btn.setOnAction(e -> nav.go(item.route));
 
@@ -186,8 +185,7 @@ public final class SidebarComponent {
             Button publishBtn = iconButton("Publier un sujet", Feather.PLUS, 14, onQuickPublish, "btn-primary");
             publishBtn.setMaxWidth(Double.MAX_VALUE);
             actionsBox.getChildren().addAll(
-                    text("ACTIONS", "sidebar-section-label"),
-                    publishBtn);
+                                        publishBtn);
         }
 
         boolean online = state.isOnlineMode();
@@ -198,7 +196,6 @@ public final class SidebarComponent {
         modeToggle.setMaxWidth(Double.MAX_VALUE);
         modeToggle.setAlignment(Pos.CENTER_LEFT);
         modeToggle.setTooltip(new Tooltip("Cliquer pour basculer En ligne / Mode local sans Internet"));
-        modeToggle.setOnAction(e -> nav.toggleOnlineMode());
 
         boolean dark = state.isDarkMode();
         Button themeBtn = new Button();
@@ -243,7 +240,6 @@ public final class SidebarComponent {
         container.getChildren().setAll(
                 brand,
                 divider("divider-clair"),
-                text("NAVIGATION", "sidebar-section-label"),
                 navItems,
                 actionsBox,
                 vspace(),
@@ -254,9 +250,9 @@ public final class SidebarComponent {
     private List<NavItem> navItems(int unreadCount) {
         return List.of(
                 new NavItem(AppConfig.ROUTE_ACCUEIL, Feather.HOME, 0),
-                new NavItem(AppConfig.ROUTE_DISCUSSIONS, Feather.MESSAGE_CIRCLE, unreadCount),
-                new NavItem(AppConfig.ROUTE_SUJETS, Feather.BOOK_OPEN, context.sujets().findAll().size()),
-                new NavItem(AppConfig.ROUTE_GROUPES, Feather.USERS, context.groupes().findAll().size()));
+                new NavItem(AppConfig.ROUTE_DISCUSSIONS, Feather.MESSAGE_SQUARE, unreadCount),
+                new NavItem(AppConfig.ROUTE_SUJETS, Feather.FILE_TEXT, 0),
+                new NavItem(AppConfig.ROUTE_GROUPES, Feather.USERS, 0));
     }
 
     private record NavItem(String route, Feather icon, int count) {}

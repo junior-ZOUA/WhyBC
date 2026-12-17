@@ -1,6 +1,8 @@
 module com.example.wybc {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.desktop;
+    requires org.apache.pdfbox;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.feather;
 

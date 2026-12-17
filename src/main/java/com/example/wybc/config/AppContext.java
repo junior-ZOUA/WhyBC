@@ -16,7 +16,6 @@ public final class AppContext {
     private final SujetService sujetService = new SujetService(sujetRepository);
     private final GroupeService groupeService = new GroupeService(groupeRepository);
     private final ChatService chatService = new ChatService(chatRepository);
-    private final AiAssistantService aiService = new AiAssistantService();
 
     public AppState state() {
         return state;
@@ -36,9 +35,5 @@ public final class AppContext {
 
     public ChatService chats() {
         return chatService;
-    }
-
-    public AiAssistantService ai() {
-        return aiService;
     }
 }
