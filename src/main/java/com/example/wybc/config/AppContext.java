@@ -1,44 +1,38 @@
 package com.example.wybc.config;
 
+import com.example.wybc.db.Database;
 import com.example.wybc.model.AppState;
-import com.example.wybc.repository.ChatRepository;
-import com.example.wybc.repository.GroupeRepository;
-import com.example.wybc.repository.SujetRepository;
-import com.example.wybc.service.*;
+import com.example.wybc.service.AuthService;
+import com.example.wybc.service.ChatService;
+import com.example.wybc.service.GroupeService;
+import com.example.wybc.service.SujetService;
 
 public final class AppContext {
     private final AppState state = new AppState();
-    private final SujetRepository sujetRepository = new SujetRepository();
-    private final GroupeRepository groupeRepository = new GroupeRepository();
-    private final ChatRepository chatRepository = new ChatRepository();
+    private final Database database = Database.depuisConfiguration();
+    private final AuthService authService = new AuthService(database);
+    private final SujetService sujetService = new SujetService(database, state);
+    private final GroupeService groupeService = new GroupeService(database, state);
+    private final ChatService chatService = new ChatService(database, state);
 
-    private final AuthService authService = new AuthService();
-    private final SujetService sujetService = new SujetService(sujetRepository);
-    private final GroupeService groupeService = new GroupeService(groupeRepository);
-    private final ChatService chatService = new ChatService(chatRepository);
-    private final AiAssistantService aiService = new AiAssistantService();
+    public AppState state() { return state; }
+    public Database database() { return database; }
+    public AuthService auth() { return authService; }
+    public SujetService sujets() { return sujetService; }
+    public GroupeService groupes() { return groupeService; }
+    public ChatService chats() { return chatService; }
 
-    public AppState state() {
-        return state;
+    public void rechargerBase() {
+        database.rechargerConfiguration();
     }
 
-    public AuthService auth() {
-        return authService;
+    public void fermerSession() {
+        chatService.arreter();
+        authService.logout(state);
     }
 
-    public SujetService sujets() {
-        return sujetService;
-    }
-
-    public GroupeService groupes() {
-        return groupeService;
-    }
-
-    public ChatService chats() {
-        return chatService;
-    }
-
-    public AiAssistantService ai() {
-        return aiService;
+    public void fermer() {
+        fermerSession();
+        database.close();
     }
 }

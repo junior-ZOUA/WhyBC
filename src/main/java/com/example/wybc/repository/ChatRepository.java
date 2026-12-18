@@ -26,23 +26,7 @@ public final class ChatRepository {
     private final Map<String, Category> categories = new LinkedHashMap<>();
 
     public ChatRepository() {
-        register("La promo L2 GL", Category.CLASSE);
-        append("La promo L2 GL", new Message("Aminata", "Quelqu’un a le sujet d’analyse numérique ?"));
-
-        register("Aminata Koné", Category.PRIVEE);
-        append("Aminata Koné", new Message("Aminata", "Merci beaucoup !"));
-
-        register("Application mobile", Category.GROUPE);
-        append("Application mobile", new Message("Mariam", "Je pousse le prototype."));
-
-        register("Koffi Yao", Category.PRIVEE);
-        append("Koffi Yao", new Message("Koffi", "Tu as le sujet de Java ?"));
-
-        register("Salle des profs", Category.COLLEGUE);
-        append("Salle des profs", new Message("Mme Traoré", "Réunion pédagogique jeudi à 10h."));
-
-        register("M. Kouassi", Category.COLLEGUE);
-        append("M. Kouassi", new Message("M. Kouassi", "On harmonise les barèmes de l'examen ?"));
+        // Vide : à alimenter par le backend (register / append).
     }
 
     public void register(String conversation, Category category) {
@@ -63,6 +47,7 @@ public final class ChatRepository {
     }
 
     public void ensureConversation(String conversation) {
+        if (conversation == null || conversation.isBlank()) return;
         register(conversation, Category.GROUPE);
     }
 

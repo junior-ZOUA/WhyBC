@@ -20,52 +20,20 @@ public final class LoginView {
     private LoginView() {}
 
     public static Node build(AppContext context, Navigator nav) {
-        HBox encartHead = row(10,
-                text("01   BANQUE DE SUJETS", "or-texte", "micro"),
-                space(),
-                badge("L1 · L2 · L3", "tag-clair"));
-
-        VBox encart = box(5, "encart",
-                encartHead,
-                text("Trouve un ancien sujet", "h2"),
-                text("et ouvre-le en moins de 3 clics.", "sage-texte"));
-        encart.setPadding(new Insets(14, 18, 14, 18));
-
-        HBox leftFooter = row(8,
-                space(),
-                new Circle(4, Color.web(AppConfig.COLOR_OR)),
-                text("Pensé pour les universités ivoiriennes", "sage-texte", "petit"));
-
-        VBox left = box(10, "sombre",
+        VBox left = box(16, "login-aside",
                 brandLogo(),
                 vspace(),
-                badge("CAMPUS CONNECTÉ", "tag"),
-                text("La vie de campus,\nenfin réunie.", "titre-login"),
-                text("Les bons sujets. Les bons groupes. Les bonnes personnes, même sans Internet.", "sage-texte"),
-                vspace(),
-                encart,
-                vspace(),
-                leftFooter);
-        left.setPadding(new Insets(22, 28, 20, 28));
-        left.setMinHeight(0);
-
-        ToggleGroup profile = new ToggleGroup();
-        ToggleButton student = new ToggleButton("Étudiant", ikon(Feather.USER, 14));
-        ToggleButton teacher = new ToggleButton("Enseignant", ikon(Feather.AWARD, 14));
-        student.getStyleClass().add("profile-btn");
-        teacher.getStyleClass().add("profile-btn");
-        student.setToggleGroup(profile);
-        teacher.setToggleGroup(profile);
-        student.setSelected(true);
-        profile.selectedToggleProperty().addListener((o, a, b) -> {
-            if (b == null && a != null) a.setSelected(true);
-        });
+                text("Espace universitaire", "login-titre"),
+                row(10, ikon(Feather.FILE_TEXT, 16), text("Sujets et corrigés par niveau")),
+                row(10, ikon(Feather.MESSAGE_SQUARE, 16), text("Discussions de classe et de groupe")),
+                row(10, ikon(Feather.DATABASE, 16), text("Données conservées dans PostgreSQL")),
+                vspace());
+        left.setPrefWidth(360);
+        left.setMinWidth(300);
 
         TextField id = new TextField();
-        id.setPromptText("ex. 22-GL-0457");
+        id.setPromptText("Matricule universitaire ou identifiant");
         id.getStyleClass().add("bare-input");
-        teacher.selectedProperty().addListener((o, a, b) ->
-                id.setPromptText(b ? "ex. ENS-TRAORE-04" : "ex. 22-GL-0457"));
         HBox idWrap = row(8, ikon(Feather.USER, 14, "ikon-muted"), grow(id));
         idWrap.getStyleClass().add("input-shell");
         bindFocus(idWrap, id);
@@ -108,58 +76,61 @@ public final class LoginView {
         error.setVisible(false);
         error.managedProperty().bind(error.visibleProperty());
 
-        Button enter = iconButton("Entrer dans mon campus", Feather.ARROW_RIGHT, 15, () -> {
-            if (!context.auth().authenticate(context.state(), id.getText(), hidden.getText(), teacher.isSelected())) {
-                error.setText("Saisis ton identifiant et ton mot de passe.");
-                error.setVisible(true);
-                return;
-            }
-            nav.go(AppConfig.ROUTE_ACCUEIL);
-        }, "btn-primary");
-        enter.setContentDisplay(ContentDisplay.RIGHT);
-        enter.setMaxWidth(Double.MAX_VALUE);
+        Button enter = new Button("Se connecter", ikon(Feather.LOG_IN, 15));
+        enter.getStyleClass().add("btn-primary");
+        enter.setOnAction(e -> {
+            enter.setDisable(true);
+            error.setVisible(false);
+            String saisie = id.getText(), secret = hidden.getText();
+            // La base peut mettre quelques secondes à répondre : hors du thread JavaFX.
+            Thread t = new Thread(() -> {
+                String refus;
+                try {
+                    refus = context.auth().authenticate(context.state(), saisie, secret);
+                } catch (RuntimeException ex) {
+                    com.example.wybc.util.Erreurs.signaler(ex);
+                    refus = "Connexion impossible.";
+                }
+                String message = refus;
+                javafx.application.Platform.runLater(() -> {
+                    enter.setDisable(false);
+                    if (message == null) {
+                        nav.go(AppConfig.ROUTE_ACCUEIL);
+                    } else {
+                        error.setText(message);
+                        error.setVisible(true);
+                    }
+                });
+            }, "connexion");
+            t.setDaemon(true);
+            t.start();
+        });
+                enter.setMaxWidth(Double.MAX_VALUE);
         enter.setMinHeight(42);
         enter.setDefaultButton(true);
 
         Button helpBtn = button("Mot de passe oublié ?", () ->
                 Modals.info(id.getScene().getWindow(), context, "Activation & mot de passe",
-                        "Tes accès (matricule universitaire ou identifiant enseignant) sont générés par la scolarité de ton établissement.\n\nEn cas d'oubli, rapproche-toi du secrétariat pédagogique pour réinitialiser ton mot de passe."),
+                        "Tes accès sont liés à ta fiche de scolarité (matricule ou code enseignant).\n\nEn cas d'oubli, rapproche-toi du secrétariat pédagogique pour réinitialiser ton mot de passe."),
                 "lien-btn");
 
-        HBox firstTime = row(6,
-                text("Une première fois ici ?", "petit"),
-                text("Tes accès sont fournis par ton université.", "petit", "fort"),
-                space(),
-                helpBtn);
-
-        Label terms = text("En continuant, tu acceptes les conditions d’utilisation.", "petit");
-        terms.setMaxWidth(Double.MAX_VALUE);
-        terms.setAlignment(Pos.CENTER);
-
-        VBox right = box(8, "sable",
-                vspace(),
-                text("Ravi de te retrouver", "titre"),
-                text("Connecte-toi avec ton identifiant universitaire.", "petit"),
-                text("TON PROFIL", "micro"),
-                row(12, grow(student), grow(teacher)),
+        VBox form = box(10, "",
+                text("Connexion", "titre"),
+                text("Étudiants et enseignants", "petit"),
                 text("Identifiant universitaire", "fort"),
                 idWrap,
+                text("Matricule IIT-XXXX, code ENSXXX ou e-mail", "petit"),
                 text("Mot de passe", "fort"),
                 passWrap,
-                firstTime,
                 error,
                 enter,
-                terms,
-                vspace(),
-                text("Besoin d’aide ? Contacte l’administration de ton établissement.", "petit"));
-        right.setPadding(new Insets(18, 34, 16, 34));
-        right.setMinHeight(0);
-
-        GridPane g = grid(2, 18, 0, List.of(left, right), new double[]{49, 51});
-        g.setPadding(new Insets(8, 24, 16, 24));
-        RowConstraints r = new RowConstraints();
-        r.setPercentHeight(100);
-        g.getRowConstraints().add(r);
-        return g;
+                helpBtn,
+                button("Première connexion : activer mon compte", () -> Modals.creerCompte(id.getScene().getWindow(), context), "lien-btn"),
+                button("Configurer la base de données", () -> Modals.configurerBase(id.getScene().getWindow(), context, nav::logout), "lien-btn"));
+        form.setMaxSize(380, Region.USE_PREF_SIZE);
+        StackPane right = new StackPane(form);
+        right.getStyleClass().add("login-form");
+        HBox.setHgrow(right, Priority.ALWAYS);
+        return new HBox(left, right);
     }
 }
