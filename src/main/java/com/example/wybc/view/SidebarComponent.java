@@ -5,10 +5,12 @@ import static com.example.wybc.util.Ui.*;
 import com.example.wybc.config.AppConfig;
 import com.example.wybc.config.AppContext;
 import com.example.wybc.controller.Navigator;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -22,6 +24,7 @@ public final class SidebarComponent {
     private final AppContext context;
     private final Navigator nav;
     private final Runnable onQuickPublish;
+    private String lastSignature = "";
 
     public SidebarComponent(VBox container, AppContext context, Navigator nav, Runnable onQuickPublish) {
         this.container = container;
@@ -32,6 +35,13 @@ public final class SidebarComponent {
 
     public void render() {
         var state = context.state();
+        String sig = state.activeRoute() + "|" + state.isSidebarCollapsed() + "|" + state.totalUnread()
+                + "|" + state.isOnlineMode() + "|" + state.isDarkMode() + "|" + state.isProf()
+                + "|" + state.userName() + "|" + state.userRole();
+        if (sig.equals(lastSignature) && !container.getChildren().isEmpty()) {
+            return;
+        }
+        lastSignature = sig;
         if (state.isSidebarCollapsed()) {
             renderCollapsed();
         } else {
@@ -96,7 +106,8 @@ public final class SidebarComponent {
         modeBtn.setGraphic(ikon(online ? Feather.WIFI : Feather.WIFI_OFF, 14));
         modeBtn.getStyleClass().addAll("status-pill", "sidebar-rail-btn");
         if (!online) modeBtn.getStyleClass().add("offline");
-        modeBtn.setTooltip(new Tooltip(online ? "En ligne · Cliquer pour passer en mode local" : "Mode local Wi-Fi · Cliquer pour rétablir"));
+        modeBtn.setTooltip(new Tooltip(online ? "Temps réel activé · Cliquer pour désactiver" : "Temps réel désactivé · Cliquer pour activer"));
+        modeBtn.setOnAction(e -> nav.toggleOnlineMode());
 
         boolean dark = state.isDarkMode();
         Button themeBtn = new Button();
@@ -151,10 +162,13 @@ public final class SidebarComponent {
 
         VBox navItems = box(4, "");
         navItems.setFillWidth(true);
+        navItems.setMinWidth(0);
         for (NavItem item : navItems(state.totalUnread())) {
             boolean active = item.route.equals(state.activeRoute());
             Button btn = new Button();
             btn.setMaxWidth(Double.MAX_VALUE);
+            btn.setMinWidth(0);
+            btn.setPrefWidth(0);
             btn.setMinHeight(40);
             btn.setPrefHeight(40);
             btn.setMaxHeight(40);
@@ -165,19 +179,25 @@ public final class SidebarComponent {
 
             Label routeLbl = text(item.route, active ? "fort" : "");
             routeLbl.setWrapText(false);
+            routeLbl.setMinWidth(0);
+            routeLbl.setTextOverrun(OverrunStyle.ELLIPSIS);
             HBox content = row(10, ikon(item.icon, 15), routeLbl);
+            content.setMinWidth(0);
             content.setMinHeight(24);
             content.setPrefHeight(24);
             content.setMaxHeight(24);
-            content.prefWidthProperty().bind(btn.widthProperty().subtract(26));
+            content.setPadding(new Insets(0, 12, 0, 12));
+            content.setMouseTransparent(true);
             content.getChildren().add(space());
             if (item.count > 0) {
                 Label countBadge = badge("" + item.count,
                         item.route.equals(AppConfig.ROUTE_DISCUSSIONS) ? "compteur" : "pill-ivoire");
                 content.getChildren().add(countBadge);
             }
-            btn.setGraphic(content);
-            navItems.getChildren().add(btn);
+            StackPane navRow = new StackPane(btn, content);
+            navRow.setMinWidth(0);
+            navRow.setMaxWidth(Double.MAX_VALUE);
+            navItems.getChildren().add(navRow);
         }
 
         VBox actionsBox = box(6, "");
@@ -189,13 +209,14 @@ public final class SidebarComponent {
         }
 
         boolean online = state.isOnlineMode();
-        Button modeToggle = new Button(online ? "En ligne · Internet" : "Mode local · Wi-Fi");
+        Button modeToggle = new Button(online ? "Temps réel activé" : "Temps réel désactivé");
         modeToggle.setGraphic(ikon(online ? Feather.WIFI : Feather.WIFI_OFF, 12));
         modeToggle.getStyleClass().add("status-pill");
         if (!online) modeToggle.getStyleClass().add("offline");
         modeToggle.setMaxWidth(Double.MAX_VALUE);
         modeToggle.setAlignment(Pos.CENTER_LEFT);
-        modeToggle.setTooltip(new Tooltip("Cliquer pour basculer En ligne / Mode local sans Internet"));
+        modeToggle.setTooltip(new Tooltip("Sans temps réel, les messages sont actualisés toutes les 3 secondes"));
+        modeToggle.setOnAction(e -> nav.toggleOnlineMode());
 
         boolean dark = state.isDarkMode();
         Button themeBtn = new Button();
@@ -221,15 +242,24 @@ public final class SidebarComponent {
 
         Label nameLbl = text(state.userName(), "fort");
         nameLbl.setWrapText(false);
+        nameLbl.setMinWidth(0);
+        nameLbl.setTextOverrun(OverrunStyle.ELLIPSIS);
         Label roleLbl = text(state.userRole(), "petit");
         roleLbl.setWrapText(false);
+        roleLbl.setMinWidth(0);
+        roleLbl.setTextOverrun(OverrunStyle.ELLIPSIS);
+
+        VBox identite = grow(box(1, "", nameLbl, roleLbl));
+        identite.setMinWidth(0);
+        identite.setPrefWidth(0);
 
         HBox profileCard = row(6,
                 badge(state.userInitials(), "avatar"),
-                grow(box(1, "", nameLbl, roleLbl)),
+                identite,
                 themeBtn,
                 settingsBtn,
                 logoutBtn);
+        profileCard.setMinWidth(0);
         profileCard.getStyleClass().add("sidebar-profile");
         profileCard.setOnMouseClicked(e -> {
             if (!(e.getTarget() instanceof Button)) {
@@ -252,7 +282,8 @@ public final class SidebarComponent {
                 new NavItem(AppConfig.ROUTE_ACCUEIL, Feather.HOME, 0),
                 new NavItem(AppConfig.ROUTE_DISCUSSIONS, Feather.MESSAGE_SQUARE, unreadCount),
                 new NavItem(AppConfig.ROUTE_SUJETS, Feather.FILE_TEXT, 0),
-                new NavItem(AppConfig.ROUTE_GROUPES, Feather.USERS, 0));
+                new NavItem(AppConfig.ROUTE_GROUPES, Feather.USERS, 0),
+                new NavItem(AppConfig.ROUTE_UTILISATEURS, Feather.USER, 0));
     }
 
     private record NavItem(String route, Feather icon, int count) {}

@@ -1,60 +1,82 @@
 package com.example.wybc.service;
 
+import com.example.wybc.db.Database;
+import com.example.wybc.db.DonneesException;
+import com.example.wybc.model.AppState;
+import com.example.wybc.model.Contact;
 import com.example.wybc.model.Groupe;
-import com.example.wybc.repository.GroupeRepository;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
+/** Groupes et membres (tables groupe, membre_groupe). */
 public final class GroupeService {
-    private final GroupeRepository repository;
+    private final Database db;
+    private final AppState state;
 
-    public GroupeService(GroupeRepository repository) {
-        this.repository = repository;
+    public GroupeService(Database db, AppState state) {
+        this.db = db;
+        this.state = state;
     }
 
     public List<Groupe> findAll() {
-        return repository.findAll();
+        UUID moi = exigerSession();
+        return db.lister("""
+                SELECT g.id_groupe, g.nom, g.type_groupe, coalesce(g.description, ''),
+                       (SELECT count(*) FROM membre_groupe x WHERE x.id_groupe = g.id_groupe)
+                  FROM groupe g JOIN membre_groupe m USING (id_groupe)
+                 WHERE m.id_utilisateur = ? AND g.type_groupe <> 'prive' ORDER BY g.nom""",
+                r -> new Groupe(r.getObject(1, UUID.class), r.getString(2), type(r.getString(3)),
+                        r.getString(4), r.getInt(5)), moi);
     }
 
-    public List<String> availableContacts() {
-        return repository.availableContacts();
+    private static String type(String t) {
+        return switch (t) { case "classe" -> "Classe"; case "revision" -> "Révision"; default -> "Projet"; };
     }
 
-    public List<Groupe> filterByType(String filter) {
-        return repository.findAll().stream()
-                .filter(g -> filter == null || filter.equals("Tous") || g.type().equals(filter))
-                .toList();
+    public List<Groupe> filterByType(String filtre) {
+        return findAll().stream().filter(g -> filtre == null || filtre.equals("Tous") || g.type().equals(filtre)).toList();
     }
 
-    public long countByType(String filter) {
-        return filterByType(filter).size();
+    public long countByType(String filtre) { return filterByType(filtre).size(); }
+
+    /** Tous les autres comptes activés pouvant être ajoutés au groupe. */
+    public List<Contact> membresPossibles() {
+        UUID moi = exigerSession();
+        return db.lister("""
+                SELECT u.id_utilisateur, trim(u.prenom || ' ' || u.nom) FROM utilisateur u
+                 WHERE u.est_actif AND u.id_utilisateur <> ?
+                 ORDER BY 2""",
+                r -> new Contact(r.getObject(1, UUID.class), r.getString(2)), moi);
     }
 
-    public Optional<String> create(String rawName, String type) {
-        return create(rawName, type, List.of());
-    }
-
-    public Optional<String> create(String rawName, String type, List<String> selectedMembers) {
-        if (rawName == null || rawName.isBlank()) {
-            return Optional.of("Indique un nom unique non vide.");
+    public UUID creer(String nom, String type, List<Contact> membres) {
+        UUID moi = exigerSession();
+        if (!state.isProf()) {
+            throw new DonneesException("Seuls les enseignants peuvent créer un groupe.");
         }
-        String cleanName = rawName.strip();
-        if (repository.existsByNameIgnoreCase(cleanName)) {
-            return Optional.of("Ce nom de groupe existe déjà.");
+        if (nom == null || nom.isBlank() || nom.strip().length() > 120) {
+            throw new DonneesException("Indique un nom de groupe (120 caractères maximum).");
         }
-        List<String> members = selectedMembers == null ? List.of() : List.copyOf(selectedMembers);
-        int totalMembers = Math.max(1, members.size() + 1);
-        String detail = type.equals("Projet") ? "Projet · " + totalMembers + " membres" : type + " · " + totalMembers + " membres";
-        repository.add(new Groupe(cleanName, type, detail, totalMembers, members));
-        return Optional.empty();
+        String code = "Révision".equals(type) ? "revision" : "projet";
+        return db.transaction(c -> {
+            // La procédure creer_groupe impose qu'un enseignant ou administrateur crée le groupe.
+            UUID id = Database.lister(c, "CALL creer_groupe(?, ?, ?, 'ferme', ?, NULL, NULL, NULL)",
+                    r -> r.getObject(1, UUID.class), nom.strip(), "", code, moi).get(0);
+            if (membres != null) {
+                for (Contact m : membres) {
+                    if (m != null && m.id() != null) {
+                        Database.executer(c, "CALL ajouter_membre_groupe(?, ?, 'membre')", id, m.id());
+                    }
+                }
+            }
+            return id;
+        });
     }
 
-    public int memberCountFor(String groupName) {
-        return repository.findAll().stream()
-                .filter(g -> g.nom().equals(groupName))
-                .mapToInt(Groupe::membres)
-                .findFirst()
-                .orElse(2);
+    private UUID exigerSession() {
+        UUID moi = state.userId();
+        if (moi == null) throw new DonneesException("Session non authentifiée.");
+        return moi;
     }
 }

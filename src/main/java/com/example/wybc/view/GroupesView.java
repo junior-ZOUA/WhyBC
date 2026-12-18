@@ -34,19 +34,24 @@ public final class GroupesView {
 
         List<VBox> cards = context.groupes().filterByType(filter).stream()
                 .map(g -> {
+                    VBox info = grow(box(2, "", text(g.nom(), "fort"), text(g.detail(), "petit")));
+                    info.setMinWidth(0);
                     VBox card = box(10, "tuile",
-                            row(10, com.example.wybc.util.Ui.avatar(g.nom()),
-                                    grow(box(2, "", text(g.nom(), "fort"), text(g.detail(), "petit")))),
+                            row(10, com.example.wybc.util.Ui.avatar(g.nom()), info),
                             row(8, badge(g.type(), "pill", "sauge"), space(), text(g.membres() + " membres", "petit")));
+                    card.setMinWidth(0);
                     card.setCursor(Cursor.HAND);
-                    card.setOnMouseClicked(e -> nav.openDiscussion(g.nom()));
+                    card.setOnMouseClicked(e -> nav.openDiscussion(g.id()));
                     return card;
                 })
                 .toList();
 
         Button createBtn = iconButton("Créer un groupe", Feather.PLUS, 14,
-                () -> Modals.creerGroupe(owner, context, nav, () -> onFilter.accept("Tous")), "btn-primary");
+                () -> Modals.creerGroupe(owner, context, nav), "btn-primary");
         createBtn.setContentDisplay(ContentDisplay.LEFT);
+
+        createBtn.setVisible(context.state().isProf());
+        createBtn.setManaged(context.state().isProf());
 
         HBox top = row(16,
                 grow(box(2, "",
@@ -61,6 +66,7 @@ public final class GroupesView {
                 text(cards.size() + " espace(s) au total", "petit"));
 
         StackPane gridHost = new StackPane();
+        gridHost.setMinWidth(0);
         ScrollPane gridScroll = scroll(gridHost);
 
         int[] lastCols = {0};
@@ -75,12 +81,14 @@ public final class GroupesView {
             }
         };
         relayout.run();
-        gridScroll.viewportBoundsProperty().addListener((o, a, b) -> relayout.run());
+        gridScroll.viewportBoundsProperty().addListener((o, a, b) -> {
+            if (b.getWidth() > 0) javafx.application.Platform.runLater(relayout);
+        });
 
         HBox footer = row(10,
-                text("Le groupe de ta classe est créé automatiquement.", "fort"),
+                text("Les groupes de classe sont créés automatiquement.", "fort"),
                 space(),
-                text("Tu peux rejoindre ou quitter les autres à tout moment.", "petit"));
+                text("Seuls les enseignants créent des groupes.", "petit"));
         
 
         VBox body = box(10, "", top, sub, gridScroll, footer);

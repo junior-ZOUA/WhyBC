@@ -12,10 +12,14 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class WybcApplication extends Application {
+    private com.example.wybc.controller.MainController controller;
+
     @Override
     public void start(Stage stage) throws IOException {
+        com.example.wybc.util.Erreurs.installer();
         FXMLLoader fxmlLoader = new FXMLLoader(WybcApplication.class.getResource(AppConfig.FXML_MAIN));
         Parent view = fxmlLoader.load();
+        controller = fxmlLoader.getController();
 
         Rectangle2D vb = Screen.getPrimary().getVisualBounds();
         double width = Math.min(AppConfig.maxWidth(), Math.max(AppConfig.minWidth(), vb.getWidth() * AppConfig.screenRatio()));
@@ -34,5 +38,10 @@ public class WybcApplication extends Application {
         stage.setY(vb.getMinY() + (vb.getHeight() - height) / 2);
         stage.setMaximized(true);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        if (controller != null) controller.shutdown();
     }
 }

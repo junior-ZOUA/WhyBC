@@ -2,8 +2,6 @@ package com.example.wybc.util;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
-import javafx.animation.ParallelTransition;
-import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -121,20 +119,14 @@ public final class Ui {
     }
 
     public static void animateIn(Node node) {
+        node.setTranslateY(0);
         node.setOpacity(0);
-        node.setTranslateY(6);
 
-        FadeTransition fade = new FadeTransition(Duration.millis(180), node);
+        FadeTransition fade = new FadeTransition(Duration.millis(150), node);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.setInterpolator(Interpolator.EASE_OUT);
-
-        TranslateTransition slide = new TranslateTransition(Duration.millis(180), node);
-        slide.setFromY(6);
-        slide.setToY(0);
-        slide.setInterpolator(Interpolator.EASE_OUT);
-
-        new ParallelTransition(fade, slide).play();
+        fade.play();
     }
 
     public static void bindFocus(Region wrapper, Control... inputs) {
@@ -158,6 +150,7 @@ public final class Ui {
 
     public static GridPane grid(int columns, double hgap, double vgap, List<? extends Region> items, double[] percents) {
         GridPane g = new GridPane();
+        g.setMinWidth(0);
         g.setHgap(hgap);
         g.setVgap(vgap);
         for (int i = 0; i < columns; i++) {

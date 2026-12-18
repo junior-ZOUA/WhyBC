@@ -1,24 +1,19 @@
 package com.example.wybc.view;
 
-import com.example.wybc.util.Ui;
-import static com.example.wybc.util.Ui.*;
-
 import com.example.wybc.config.AppConfig;
 import com.example.wybc.config.AppContext;
 import com.example.wybc.controller.Navigator;
-import com.example.wybc.model.Sujet;
+import com.example.wybc.util.Ui;
 import javafx.geometry.Insets;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.kordamp.ikonli.feather.Feather;
 
 import java.util.List;
+
+import static com.example.wybc.util.Ui.*;
 
 public final class TeacherHomeView {
     private TeacherHomeView() {}
@@ -26,31 +21,46 @@ public final class TeacherHomeView {
     public static Node build(Window owner, AppContext context, Navigator nav) {
         var state = context.state();
         var sujets = context.sujets().findAll();
-        var mesClasses = context.groupes().filterByType("Classe");
-        VBox classes = box(8, "", text("Mes classes", "h2"));
-        mesClasses.forEach(g -> {
-            HBox line = row(12, Ui.avatar(g.nom()), grow(box(2, "", text(g.nom(), "fort"), text(g.membres() + " étudiants", "petit"))), ikon(Feather.CHEVRON_RIGHT, 14));
+        var conversations = context.chats().conversations();
+
+        VBox recents = box(8, "", row(8, text("Messages récents", "h2"), space(),
+                button("Tout voir", () -> nav.go(AppConfig.ROUTE_DISCUSSIONS), "lien-btn")));
+        recents.setMinWidth(0);
+        conversations.stream().limit(4).forEach(c -> {
+            VBox meta = grow(box(2, "", text(c.nom(), "fort"),
+                    text(c.apercu().isEmpty() ? "Aucun message" : c.apercu(), "petit")));
+            meta.setMinWidth(0);
+            HBox line = row(12, Ui.avatar(c.nom()), meta);
+            if (c.nonLus() > 0) line.getChildren().add(badge("" + c.nonLus(), "compteur"));
             line.getStyleClass().add("ligne");
-            line.setOnMouseClicked(e -> nav.openDiscussion(g.nom()));
-            classes.getChildren().add(line);
+            line.setOnMouseClicked(e -> nav.openDiscussion(c.id()));
+            recents.getChildren().add(line);
         });
-        VBox pubs = box(8, "", row(8, text("Dernières publications", "h2"), space(),
-                button("Gérer", () -> nav.go(AppConfig.ROUTE_SUJETS), "lien-btn")));
+        VBox derniers = box(8, "", row(8, text("Sujets récents", "h2"), space(),
+                button("Tout voir", () -> nav.go(AppConfig.ROUTE_SUJETS), "lien-btn")));
+        derniers.setMinWidth(0);
         sujets.stream().limit(4).forEach(s -> {
-            HBox line = row(12, ikon(Feather.FILE_TEXT, 18), grow(box(2, "", text(s.titre(), "fort"), text(s.niveau() + " · " + s.annee() + " · " + s.type(), "petit"))));
+            VBox meta = grow(box(2, "", text(s.titre(), "fort"),
+                    text(s.niveau() + " · " + s.annee() + " · " + s.type(), "petit")));
+            meta.setMinWidth(0);
+            HBox line = row(12, ikon(Feather.FILE_TEXT, 18), meta);
             line.getStyleClass().add("ligne");
-            line.setOnMouseClicked(e -> Modals.publierSujet(owner, context, s, () -> nav.go(AppConfig.ROUTE_ACCUEIL)));
-            pubs.getChildren().add(line);
+            line.setOnMouseClicked(e -> Modals.openSujet(owner, context, s, nav, () -> nav.go(AppConfig.ROUTE_ACCUEIL)));
+            derniers.getChildren().add(line);
         });
-        HBox top = row(10, grow(box(2, "", text("Accueil", "titre"), text(state.userName() + " · " + state.userRole(), "petit"))),
-                iconButton("Écrire à une classe", Feather.MESSAGE_CIRCLE, 14, () -> nav.go(AppConfig.ROUTE_DISCUSSIONS)),
-                iconButton("Publier un sujet", Feather.PLUS, 14,
-                        () -> Modals.publierSujet(owner, context, null, () -> nav.go(AppConfig.ROUTE_ACCUEIL)), "btn-primary"));
-        VBox body = box(16, "", top,
+        if (sujets.isEmpty()) derniers.getChildren().add(text("Aucune épreuve publiée pour le moment.", "petit"));
+        VBox presences = box(6, "carte", text("Présences", "h2"));
+        var lignes = context.sujets().presences();
+        lignes.forEach(l -> presences.getChildren().add(text(l, "petit")));
+        if (lignes.isEmpty()) presences.getChildren().add(text("Aucune présence enregistrée.", "petit"));
+
+        VBox body = box(16, "",
+                box(2, "", text("Bonjour, " + state.userName(), "titre"), text(state.userRole(), "petit")),
                 grid(2, 16, 0, List.of(
-                        box(4, "tuile", text("" + sujets.size(), "chiffre"), text("Sujets publiés", "petit")),
-                        box(4, "tuile", text("" + mesClasses.size(), "chiffre"), text("Classes suivies", "petit"))), null),
-                grid(2, 24, 0, List.of(classes, pubs), new double[]{45, 55}));
+                        box(4, "tuile", text("" + state.totalUnread(), "chiffre"), text("Messages non lus", "petit")),
+                        box(4, "tuile", text("" + sujets.size(), "chiffre"), text("Mes épreuves publiées", "petit"))), null),
+                grid(2, 24, 0, List.of(recents, derniers), new double[]{50, 50}),
+                presences);
         body.setPadding(new Insets(20, 28, 20, 28));
         return Ui.scroll(body);
     }

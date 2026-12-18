@@ -98,7 +98,9 @@ public final class SujetsView {
                 new String[]{"Tous les niveaux", "Tous les niveaux"},
                 new String[]{"L1", "Licence 1"},
                 new String[]{"L2", "Licence 2"},
-                new String[]{"L3", "Licence 3"})) {
+                new String[]{"L3", "Licence 3"},
+                new String[]{"M1", "Master 1"},
+                new String[]{"M2", "Master 2"})) {
             Circle dot = new Circle(5, opt[0].equals(selectedLevel[0])
                     ? Color.web(AppConfig.COLOR_OR)
                     : Color.web(AppConfig.COLOR_PUCE_INACTIVE));
@@ -130,7 +132,11 @@ public final class SujetsView {
         }
 
         FlowPane yearGroup = new FlowPane(6, 6);
-        for (String y : List.of("Toutes", "2026", "2025", "2024", "2023", "2022")) {
+        int anneeCourante = java.time.Year.now().getValue();
+        List<String> annees = new ArrayList<>();
+        annees.add("Toutes");
+        for (int i = 0; i < 5; i++) annees.add(String.valueOf(anneeCourante - i));
+        for (String y : annees) {
             Button b = button(y, () -> {
                 selectedYear[0] = y;
                 updateChips(yearChips, selectedYear[0]);
@@ -173,20 +179,22 @@ public final class SujetsView {
                 row(8, text("Sujets récents", "h2"), space(), cardsModeBtn, tableModeBtn, sort),
                 resultsHost));
         results.setPadding(new Insets(0, 0, 0, 12));
+        results.setMinWidth(0);
         results.setMinHeight(0);
 
         SplitPane both = new SplitPane(sideScroll, results);
         both.getStyleClass().add("inner-split");
         SplitPane.setResizableWithParent(sideScroll, false);
-        both.setDividerPositions(0.27);
+        both.setMinWidth(0);
         both.setMinHeight(0);
+        javafx.application.Platform.runLater(() -> both.setDividerPositions(0.24));
         VBox.setVgrow(both, Priority.ALWAYS);
 
         HBox top = row(16,
                 grow(box(2, "",
                         
                         text("Sujets", "titre"),
-                        text("Des archives claires, faites pour retrouver vite (aperçu, hors-ligne, partage et IA).", "petit"))));
+                        text("Retrouve les documents par matière, niveau et année, puis consulte ou partage leur référence.", "petit"))));
         if (context.state().isProf()) {
             top.getChildren().add(iconButton("Publier un sujet", Feather.PLUS, 14,
                     () -> Modals.publierSujet(owner, context, null, () -> nav.go(AppConfig.ROUTE_SUJETS)), "btn-primary"));
@@ -195,7 +203,7 @@ public final class SujetsView {
         HBox footer = row(10,
                 text("Les documents récents apparaissent en premier.", "petit", "fort"),
                 space(),
-                text("Cliquez sur un sujet pour voir l'aperçu, le corrigé et l'Assistant IA", "petit"));
+                text("Ouvre une fiche pour consulter le PDF ou partager une référence dans une discussion.", "petit"));
         footer.getStyleClass().add("sable-barre");
 
         VBox body = box(10, "", top, searchBar, both, footer);
@@ -207,7 +215,7 @@ public final class SujetsView {
     private static Region sujetCard(Window owner, AppContext context, Navigator nav, Sujet s) {
         boolean prof = context.state().isProf();
         String meta = s.niveau() + " · " + s.annee() + " · " + s.auteur()
-                + (s.telecharge() ? " · Hors ligne" : "");
+                + (s.telecharge() ? " · Favori" : "");
 
         Button actionBtn = iconButton(
                 prof ? "Modifier" : "Ouvrir",
@@ -254,7 +262,7 @@ public final class SujetsView {
                 }
                 Label titleLbl = text(s.titre(), "fort");
                 titleLbl.setWrapText(false);
-                String meta = s.matiere() + " · " + s.auteur() + (s.telecharge() ? " · Hors ligne" : "");
+                String meta = s.matiere() + " · " + s.auteur() + (s.telecharge() ? " · Favori" : "");
                 Label metaLbl = text(meta, "petit");
                 metaLbl.setWrapText(false);
                 setGraphic(box(1, "", titleLbl, metaLbl));

@@ -26,13 +26,13 @@ public final class LoginView {
                 text("Espace universitaire", "login-titre"),
                 row(10, ikon(Feather.FILE_TEXT, 16), text("Sujets et corrigés par niveau")),
                 row(10, ikon(Feather.MESSAGE_SQUARE, 16), text("Discussions de classe et de groupe")),
-                row(10, ikon(Feather.WIFI_OFF, 16), text("Mode local sans Internet")),
+                row(10, ikon(Feather.DATABASE, 16), text("Données conservées dans PostgreSQL")),
                 vspace());
         left.setPrefWidth(360);
         left.setMinWidth(300);
 
         TextField id = new TextField();
-        id.setPromptText("Matricule ou e-mail");
+        id.setPromptText("Matricule universitaire ou identifiant");
         id.getStyleClass().add("bare-input");
         HBox idWrap = row(8, ikon(Feather.USER, 14, "ikon-muted"), grow(id));
         idWrap.getStyleClass().add("input-shell");
@@ -76,21 +76,42 @@ public final class LoginView {
         error.setVisible(false);
         error.managedProperty().bind(error.visibleProperty());
 
-        Button enter = iconButton("Se connecter", Feather.LOG_IN, 15, () -> {
-            if (!context.auth().authenticate(context.state(), id.getText(), hidden.getText())) {
-                error.setText("Identifiant ou mot de passe incorrect.");
-                error.setVisible(true);
-                return;
-            }
-            nav.go(AppConfig.ROUTE_ACCUEIL);
-        }, "btn-primary");
+        Button enter = new Button("Se connecter", ikon(Feather.LOG_IN, 15));
+        enter.getStyleClass().add("btn-primary");
+        enter.setOnAction(e -> {
+            enter.setDisable(true);
+            error.setVisible(false);
+            String saisie = id.getText(), secret = hidden.getText();
+            // La base peut mettre quelques secondes à répondre : hors du thread JavaFX.
+            Thread t = new Thread(() -> {
+                String refus;
+                try {
+                    refus = context.auth().authenticate(context.state(), saisie, secret);
+                } catch (RuntimeException ex) {
+                    com.example.wybc.util.Erreurs.signaler(ex);
+                    refus = "Connexion impossible.";
+                }
+                String message = refus;
+                javafx.application.Platform.runLater(() -> {
+                    enter.setDisable(false);
+                    if (message == null) {
+                        nav.go(AppConfig.ROUTE_ACCUEIL);
+                    } else {
+                        error.setText(message);
+                        error.setVisible(true);
+                    }
+                });
+            }, "connexion");
+            t.setDaemon(true);
+            t.start();
+        });
                 enter.setMaxWidth(Double.MAX_VALUE);
         enter.setMinHeight(42);
         enter.setDefaultButton(true);
 
         Button helpBtn = button("Mot de passe oublié ?", () ->
                 Modals.info(id.getScene().getWindow(), context, "Activation & mot de passe",
-                        "Tes accès (matricule universitaire ou identifiant enseignant) sont générés par la scolarité de ton établissement.\n\nEn cas d'oubli, rapproche-toi du secrétariat pédagogique pour réinitialiser ton mot de passe."),
+                        "Tes accès sont liés à ta fiche de scolarité (matricule ou code enseignant).\n\nEn cas d'oubli, rapproche-toi du secrétariat pédagogique pour réinitialiser ton mot de passe."),
                 "lien-btn");
 
         VBox form = box(10, "",
@@ -98,13 +119,14 @@ public final class LoginView {
                 text("Étudiants et enseignants", "petit"),
                 text("Identifiant universitaire", "fort"),
                 idWrap,
+                text("Matricule IIT-XXXX, code ENSXXX ou e-mail", "petit"),
                 text("Mot de passe", "fort"),
                 passWrap,
                 error,
                 enter,
                 helpBtn,
-                button("Créer un compte", () -> Modals.creerCompte(id.getScene().getWindow(), context), "lien-btn"),
-                text("Comptes enregistrés sur cet ordinateur", "petit"));
+                button("Première connexion : activer mon compte", () -> Modals.creerCompte(id.getScene().getWindow(), context), "lien-btn"),
+                button("Configurer la base de données", () -> Modals.configurerBase(id.getScene().getWindow(), context, nav::logout), "lien-btn"));
         form.setMaxSize(380, Region.USE_PREF_SIZE);
         StackPane right = new StackPane(form);
         right.getStyleClass().add("login-form");

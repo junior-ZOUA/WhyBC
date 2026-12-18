@@ -1,0 +1,9 @@
+# Base cloud partagée (Neon) — tu peux aussi coller directement postgresql://user:pass@host/neondb?sslmode=require
+db.url=jdbc:postgresql://ep-exemple.region.aws.neon.tech/neondb?sslmode=require
+db.user=neondb_owner
+db.password=ton_mot_de_passe
+
+# Pour une base PostgreSQL locale uniquement :
+# db.url=jdbc:postgresql://localhost:5432/wybc
+# db.user=postgres
+# db.password=ton_mot_de_passe

@@ -8,9 +8,9 @@
 <BorderPane fx:id="shell" styleClass="app-shell" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.example.wybc.controller.MainController">
     <center>
-        <SplitPane fx:id="workspace" styleClass="workspace-split">
-            <VBox fx:id="sidebar" styleClass="sidebar"/>
-            <StackPane fx:id="contentHost" styleClass="content-host"/>
+        <SplitPane fx:id="workspace" minWidth="0" minHeight="0" styleClass="workspace-split">
+            <VBox fx:id="sidebar" minHeight="0" styleClass="sidebar"/>
+            <StackPane fx:id="contentHost" minWidth="0" minHeight="0" styleClass="content-host"/>
         </SplitPane>
     </center>
 </BorderPane>

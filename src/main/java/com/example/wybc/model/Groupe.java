@@ -1,9 +1,5 @@
 package com.example.wybc.model;
 
-import java.util.List;
+import java.util.UUID;
 
-public record Groupe(String nom, String type, String detail, int membres, List<String> participants) {
-    public Groupe(String nom, String type, String detail, int membres) {
-        this(nom, type, detail, membres, List.of());
-    }
-}
+public record Groupe(UUID id, String nom, String type, String detail, int membres) {}
